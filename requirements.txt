@@ -1,0 +1,2 @@
+# Kosong bila hanya memakai pustaka standar Python.
+# Bila memakai pustaka tambahan, tulis satu per baris, mis. matplotlib==3.8.4
