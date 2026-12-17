@@ -1,0 +1,65 @@
+name: Uji dan Jalankan Skrip
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  # JOB 1: Khusus menjalankan semua unit test
+  test:
+    name: Jalankan Unit Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode repositori
+        uses: actions/checkout@v6
+
+      - name: Siapkan Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Pasang dependensi jika requirements.txt ada dan tidak kosong
+        run: |
+          if [ -s requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Jalankan unit test (unittest)
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+
+  # JOB 2: Hanya berjalan jika Job 'test' di atas berhasil (hijau)
+  jalankan-skrip:
+    name: Jalankan Skrip W1 & W2
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode repositori
+        uses: actions/checkout@v6
+
+      - name: Siapkan Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Pasang dependensi jika requirements.txt ada dan tidak kosong
+        run: |
+          if [ -s requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Jalankan skrip W1 pohon biner
+        env:
+          PYTHONPATH: src
+        run: python src/pohon_biner.py
+
+      - name: Jalankan skrip W2 graf 7 gudang
+        env:
+          PYTHONPATH: src
+        run: python src/graf_gudang.py
