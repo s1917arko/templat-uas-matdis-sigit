@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UAS Matematika Diskrit — Simulasi Interaktif</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">MD</div>
+      <div>
+        <h1>UAS Matematika Diskrit</h1>
+        <p class="subtitle">STMIK Antar Bangsa · Jalur A (W1, W2, P1)</p>
+      </div>
+    </div>
+    <nav class="nav-desktop" aria-label="Navigasi utama">
+      <button class="nav-btn active" data-tab="beranda">Beranda</button>
+      <button class="nav-btn" data-tab="w2">W2: Dijkstra</button>
+      <button class="nav-btn" data-tab="w1">W1: Pohon Biner</button>
+      <button class="nav-btn" data-tab="p1">P1: RSA</button>
+      <button class="nav-btn" data-tab="panduan">Panduan</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB BERANDA -->
+    <section id="tab-beranda" class="tab-panel active">
+      <div class="hero-card">
+        <span class="pill">Portofolio Jalur A · 2026</span>
+        <h2>Optimasi Rute Gudang, Hierarki Pohon Biner &amp; RSA Mainan</h2>
+        <p>
+          Media belajar interaktif sekaligus dashboard pendamping tugas UAS Matematika Diskrit.
+          Seluruh data pada versi ini menggunakan nilai bawaan (<em>hard-coded</em>) yang sinkron
+          100% dengan skrip Python dan pengujian otomatis di repositori.
+        </p>
+        <div class="hero-actions">
+          <button class="btn primary" data-goto="w2">Mulai Simulasi Dijkstra</button>
+          <button class="btn secondary" data-goto="panduan">Buka Checklist Tugas</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="card clickable" data-goto="w2">
+          <div class="card-tag tag-blue">W2 · Studi Kasus Utama</div>
+          <h3>Graf &amp; Rute Dijkstra</h3>
+          <p>7 gudang &amp; 10 jalur (biaya ribu rupiah) serta dataset jaringan kampus. Lengkap dengan tabel iterasi dan uji sensitivitas.</p>
+          <div class="card-meta">src/graf_gudang.py · data/jaringan_contoh.json</div>
+        </article>
+
+        <article class="card clickable" data-goto="w1">
+          <div class="card-tag tag-green">W1 · Struktur Data</div>
+          <h3>Pohon Biner (BST)</h3>
+          <p>Hierarki 11 kode rak barang gudang (tinggi 3) dengan simulasi traversal preorder, inorder, dan postorder.</p>
+          <div class="card-meta">src/pohon_biner.py</div>
+        </article>
+
+        <article class="card clickable" data-goto="p1">
+          <div class="card-tag tag-purple">P1 · Skrip Pilihan</div>
+          <h3>RSA &amp; Modular</h3>
+          <p>Demo GCD Euclidean, invers modular, pembangkitan kunci (p=61, q=53, e=17), enkripsi &amp; dekripsi pesan <code>GUDANG-A1</code>.</p>
+          <div class="card-meta">src/rsa_modular.py</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB W2: GRAF & DIJKSTRA -->
+    <section id="tab-w2" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>W2: Algoritma Dijkstra &amp; Rute Pengiriman</h2>
+          <p>Telusuri proses relaksasi sisi langkah demi langkah dan bandingkan skenario perubahan jalur.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Pilih dataset graf">
+          <button class="seg-btn active" data-dataset="gudang">Graf Gudang (W2)</button>
+          <button class="seg-btn" data-dataset="kampus">Jaringan Kampus (JSON)</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button id="dijk-reset" class="btn secondary">Reset</button>
+          <button id="dijk-prev" class="btn secondary">◀ Prev</button>
+          <button id="dijk-play" class="btn primary">▶ Putar</button>
+          <button id="dijk-next" class="btn secondary">Next ▶</button>
+        </div>
+        <div class="step-info" id="dijk-step-label">Iterasi 0 / 7</div>
+      </div>
+
+      <div id="sensitivity-bar" class="sensitivity-bar">
+        <span class="label-small">Uji Sensitivitas (W2):</span>
+        <button class="chip active" data-scenario="normal">Normal</button>
+        <button class="chip" data-scenario="putus_bc">Putus B–C</button>
+        <button class="chip" data-scenario="putus_bd">Putus B–D</button>
+        <button class="chip" data-scenario="turun_fg">F–G = 1</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card viz-card">
+          <div class="viz-header">
+            <h3 id="graf-title">Jaringan Gudang (satuan: ribu rupiah)</h3>
+            <span class="badge-info">Asal: A</span>
+          </div>
+          <div class="svg-scroll">
+            <svg id="graf-svg" viewBox="0 0 640 360" class="viz-svg" aria-label="Visualisasi graf Dijkstra"></svg>
+          </div>
+          <div class="legend">
+            <span><i class="dot dot-default"></i> Belum final</span>
+            <span><i class="dot dot-active"></i> Dipilih saat ini</span>
+            <span><i class="dot dot-final"></i> Final (dikunjungi)</span>
+            <span><i class="line-path"></i> Jalur termurah ke G</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Ringkasan Jalur Termurah dari A</h3>
+          <div id="dijk-summary" class="summary-list"></div>
+          <div id="dijk-note" class="callout"></div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <h3>Tabel Iterasi Dijkstra</h3>
+        <div class="table-scroll">
+          <table id="dijk-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB W1: POHON BINER -->
+    <section id="tab-w1" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>W1: Pohon Biner Hierarki Kategori Rak</h2>
+          <p>11 simpul kode rak gudang (BST). Total simpul: <strong>11</strong> · Tinggi pohon: <strong>3</strong> (akar = 0).</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Pilih traversal">
+          <button class="seg-btn active" data-trav="preorder">Preorder</button>
+          <button class="seg-btn" data-trav="inorder">Inorder</button>
+          <button class="seg-btn" data-trav="postorder">Postorder</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button id="tree-reset" class="btn secondary">Reset</button>
+          <button id="tree-prev" class="btn secondary">◀ Prev</button>
+          <button id="tree-play" class="btn primary">▶ Putar</button>
+          <button id="tree-next" class="btn secondary">Next ▶</button>
+        </div>
+        <div class="step-info" id="tree-step-label">Langkah 0 / 11</div>
+      </div>
+
+      <div class="card viz-card">
+        <div class="viz-header">
+          <h3 id="tree-mode-title">Preorder (Akar → Kiri → Kanan)</h3>
+          <span class="badge-info">Akar: 50</span>
+        </div>
+        <div class="svg-scroll">
+          <svg id="tree-svg" viewBox="0 0 760 350" class="viz-svg" aria-label="Visualisasi pohon biner"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Urutan Output Traversal</h3>
+        <div id="tree-output" class="chip-sequence"></div>
+      </div>
+    </section>
+
+    <!-- TAB P1: RSA & MODULAR -->
+    <section id="tab-p1" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>P1: Kalkulator Modular &amp; RSA Mainan</h2>
+          <p>Simulasi edukasi aritmetika modular serta siklus enkripsi/dekripsi kode pengiriman pendek.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Algoritma Euclid &amp; Invers Modular</h3>
+          <div class="formula-box">
+            <div><strong>GCD(252, 105)</strong> = <span id="rsa-gcd-val">21</span></div>
+            <div id="rsa-gcd-steps" class="trace-list"></div>
+          </div>
+          <div class="formula-box">
+            <div><strong>Invers modular 7 mod 26</strong> = <span id="rsa-inv-val">15</span></div>
+            <p class="small-muted">Cek: (7 × 15) mod 26 = 105 mod 26 = <strong>1</strong></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Pembangkitan Kunci RSA Mainan</h3>
+          <div class="kv-grid">
+            <div class="kv"><span>Prima p</span><strong>61</strong></div>
+            <div class="kv"><span>Prima q</span><strong>53</strong></div>
+            <div class="kv"><span>Modulus n = p × q</span><strong>3233</strong></div>
+            <div class="kv"><span>φ(n) = (p-1)(q-1)</span><strong>3120</strong></div>
+            <div class="kv"><span>Publik (e, n)</span><strong>(17, 3233)</strong></div>
+            <div class="kv"><span>Privat (d, n)</span><strong>(2753, 3233)</strong></div>
+          </div>
+          <p class="small-muted mt-1">
+            Catatan: prima kecil tanpa <em>padding</em> acak hanya untuk pembelajaran, bukan keamanan nyata.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="viz-header">
+          <h3>3. Simulasi Enkripsi &amp; Dekripsi: <code>GUDANG-A1</code></h3>
+          <button id="rsa-run-btn" class="btn primary">Jalankan Trace Karakter</button>
+        </div>
+        <div class="table-scroll">
+          <table id="rsa-table">
+            <thead>
+              <tr>
+                <th>Karakter</th>
+                <th>ASCII (m)</th>
+                <th>Enkripsi (m<sup>17</sup> mod 3233)</th>
+                <th>Dekripsi (c<sup>2753</sup> mod 3233)</th>
+                <th>Hasil</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="rsa-final" class="callout mt-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB PANDUAN & CHECKLIST -->
+    <section id="tab-panduan" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Panduan &amp; Checklist Pengumpulan Tugas</h2>
+          <p>Progres disimpan otomatis di browser (<code>localStorage</code>).</p>
+        </div>
+        <button id="check-reset" class="btn secondary">Reset Checklist</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Daftar Periksa Repositori</h3>
+          <div id="checklist-items" class="checklist"></div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+            <span id="progress-text">0% selesai</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Perintah Terminal Utama</h3>
+          <pre class="code-block"><code># Menjalankan seluruh unit test (W1, W2, P1)
+python -m unittest discover -s tests -v
+
+# Menjalankan masing-masing modul
+python src/pohon_biner.py
+python src/graf_gudang.py
+python src/rsa_modular.py</code></pre>
+          <h3 class="mt-1">Struktur Repositori</h3>
+          <ul class="clean-list">
+            <li><code>src/</code> — kode Python (<code>pohon_biner.py</code>, <code>graf_gudang.py</code>, <code>rsa_modular.py</code>)</li>
+            <li><code>tests/</code> — pengujian otomatis berbasis <code>unittest</code></li>
+            <li><code>data/</code> — <code>jaringan_contoh.json</code> (sintetis)</li>
+            <li><code>docs/</code> — <code>LAPORAN_TEMPLAT.md</code> &amp; file SPA</li>
+            <li><code>.github/workflows/</code> — GitHub Actions CI</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigasi Bawah Khusus Mobile -->
+  <nav class="nav-mobile" aria-label="Navigasi mobile">
+    <button class="mnav-btn active" data-tab="beranda">Beranda</button>
+    <button class="mnav-btn" data-tab="w2">W2</button>
+    <button class="mnav-btn" data-tab="w1">W1</button>
+    <button class="mnav-btn" data-tab="p1">P1</button>
+    <button class="mnav-btn" data-tab="panduan">Panduan</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
