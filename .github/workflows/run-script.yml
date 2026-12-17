@@ -1,29 +1,33 @@
-name: Run Python Script
+name: Uji dan Jalankan W2 Graf Gudang
 
 on:
-  # Run manually from the Actions tab
-  workflow_dispatch:
-  # Run automatically when pushing to main
   push:
-    branches: [ "main" ]
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-  run:
+  test-dan-jalankan-w2:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Ambil kode repositori
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Siapkan Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
-      - name: Install dependencies
+      - name: Pasang dependensi jika requirements.txt ada dan tidak kosong
         run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -s requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
 
-      - name: Execute script
-        run: python main.py
+      - name: Jalankan unit test (unittest)
+        run: python -m unittest discover -s tests -v
+
+      - name: Jalankan skrip W2 graf 7 gudang (jika unittest lolos)
+        run: python src/graf_gudang.py
