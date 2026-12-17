@@ -36,7 +36,7 @@ jobs:
 
   # JOB 2: Hanya berjalan jika Job 'test' di atas berhasil (hijau)
   jalankan-skrip:
-    name: Jalankan Skrip W1 & W2
+    name: Jalankan Skrip W1, W2 & P1
     needs: test
     runs-on: ubuntu-latest
 
