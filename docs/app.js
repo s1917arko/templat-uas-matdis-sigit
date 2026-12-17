@@ -468,30 +468,61 @@ function renderGcdTrace(a, b) {
   document.getElementById("rsa-gcd-steps").innerHTML = steps.map((s) => `<div>${s}</div>`).join("");
 }
 
-function runRsaDemo() {
+let rsaActiveIndex = -1;
+let rsaRunCounter = 0;
+
+function runRsaDemo(highlightStep = false) {
   const msg = "GUDANG-A1";
   const e = 17, d = 2753, n = 3233;
   const tbody = document.querySelector("#rsa-table tbody");
+  if (!tbody) return;
+
+  const chars = [...msg];
+  if (highlightStep) {
+    rsaRunCounter += 1;
+    rsaActiveIndex = (rsaActiveIndex + 1) % chars.length;
+  }
+
   const cipherArr = [];
   let decoded = "";
 
-  tbody.innerHTML = [...msg]
-    .map((ch) => {
+  tbody.innerHTML = chars
+    .map((ch, idx) => {
       const m = ch.charCodeAt(0);
       const c = modPow(m, e, n);
       const dec = modPow(c, d, n);
       const chOut = String.fromCharCode(dec);
       cipherArr.push(c);
       decoded += chOut;
-      return `<tr><td><strong>${ch}</strong></td><td>${m}</td><td>${c}</td><td>${dec}</td><td><strong>${chOut}</strong></td></tr>`;
+
+      const isCurrent = highlightStep && idx === rsaActiveIndex;
+      const rowStyle = isCurrent ? ' style="background:#fef3c7;"' : "";
+
+      return `<tr${rowStyle}>
+        <td><strong>${ch}</strong></td>
+        <td>${m}</td>
+        <td>${c}</td>
+        <td>${dec}</td>
+        <td><strong>${chOut}</strong></td>
+      </tr>`;
     })
     .join("");
 
-  document.getElementById("rsa-final").innerHTML =
-    `Ciphertext: <code>[${cipherArr.join(", ")}]</code><br/>Hasil dekripsi: <strong>${decoded}</strong> (cocok 100% dengan pesan awal).`;
+  const statusNote = highlightStep
+    ? `Klik ke-${rsaRunCounter}: menyorot karakter ke-${rsaActiveIndex + 1} dari ${chars.length} (<strong>${chars[rsaActiveIndex]}</strong>).<br/>`
+    : "";
+
+  const finalEl = document.getElementById("rsa-final");
+  if (finalEl) {
+    finalEl.innerHTML =
+      `${statusNote}Ciphertext penuh: <code>[${cipherArr.join(", ")}]</code><br/>Hasil dekripsi penuh: <strong>${decoded}</strong> (cocok 100% dengan pesan awal).`;
+  }
 }
 
-document.getElementById("rsa-run-btn").addEventListener("click", runRsaDemo);
+const rsaBtn = document.getElementById("rsa-run-btn");
+if (rsaBtn) {
+  rsaBtn.addEventListener("click", () => runRsaDemo(true));
+}
 
 // ======================================================
 // PANDUAN & CHECKLIST (localStorage)
