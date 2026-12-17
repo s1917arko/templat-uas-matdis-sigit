@@ -31,3 +31,6 @@ jobs:
 
       - name: Jalankan skrip W2 graf 7 gudang (jika unittest lolos)
         run: python src/graf_gudang.py
+
+      - name: Jalankan skrip W1 pohon biner (jika unittest lolos)
+        run: python src/pohon_biner.py
