@@ -81,3 +81,44 @@ Sumber yang dipakai:
 ## Pernyataan penggunaan AI
 
 Lihat `PERNYATAAN.md`.
+
+
+# UAS Matematika Diskrit — Halaman Interaktif
+
+Halaman web satu berkas (`index.html`) untuk mendukung UAS Matematika Diskrit. Berisi simulasi W2 Dijkstra, MST Kruskal–Prim, W1 Pohon Biner, serta modul pilihan P1–P6 dan 30 latihan interaktif.
+
+## Isi
+
+- `index.html` — seluruh CSS, JavaScript, data contoh, dan cuplikan Python sudah berada dalam satu berkas.
+- `.nojekyll` — meminta GitHub Pages menayangkan berkas apa adanya tanpa proses Jekyll.
+- `requirements.txt` — dependensi untuk skrip Python pendamping (halaman web sendiri tidak memerlukan paket apa pun).
+
+## Cara upload ke GitHub dan mengaktifkan GitHub Pages
+
+1. Buat repository baru di GitHub, misalnya `uas-matdiskrit` (boleh privat atau publik; Pages publik akan tampil di pengunjung).
+2. Ekstrak berkas ZIP ini, lalu upload seluruh isi folder ke root repository (pastikan `index.html` berada di root, bukan di subfolder).
+3. Commit dengan pesan contoh: `Add interactive UAS Matematika Diskrit page`.
+4. Buka **Settings → Pages**.
+5. Pada **Build and deployment**, pilih:
+   - **Source**: `Deploy from a branch`
+   - **Branch**: `main`
+   - **Folder**: `/ (root)`
+6. Simpan. Tunggu 1–5 menit; GitHub akan menampilkan alamat halaman di bagian Pages.
+
+## Menjalankan tanpa internet
+
+Buka langsung `index.html` di peramban modern (Chrome, Edge, Firefox, atau Safari). Tidak ada proses build, tidak ada dependensi JavaScript, dan tidak ada pemuatan data eksternal saat halaman dibuka.
+
+## Catatan materi
+
+- W2: graf berbobot dan Dijkstra.
+- MST: Kruskal dan Prim pada graf yang sama.
+- W1: pohon biner / BST dan traversal.
+- P1: kalkulator modular dan RSA mainan.
+- P2: estimasi ruang kunci dan kekuatan kata sandi.
+- P3: tabel kebenaran dan kesetaraan proposisi.
+- P4: sifat relasi refleksif, simetris, dan transitif.
+- P5: rekursi, rumus tertutup, dan induksi numerik.
+- P6: visualisasi graf berbobot dari data JSON.
+
+Skrip Python `src/`, folder `tests/`, dan `docs/LAPORAN.pdf` adalah kelompok berkas repositori terpisah dan tidak diperlukan agar `index.html` tampil di GitHub Pages.
