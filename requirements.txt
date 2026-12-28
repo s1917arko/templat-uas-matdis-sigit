@@ -1,2 +1,7 @@
 # Kosong bila hanya memakai pustaka standar Python.
 # Bila memakai pustaka tambahan, tulis satu per baris, mis. matplotlib==3.8.4
+
+# Untuk Halaman web index.html yang ada di root, murni HTML/CSS/JavaScript dan tidak memakai paket ini.
+# Daftar berikut hanya untuk skrip Python pendamping bila dijalankan terpisah.
+networkx>=3.0
+matplotlib>=3.8
