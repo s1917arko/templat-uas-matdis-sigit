@@ -1,0 +1,3558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UAS Matematika Diskrit — Simulasi Interaktif</title>
+<style>
+  /* Variabel Warna & Tipografi */
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #059669;
+    --warning: #d97706;
+    --purple: #7c3aed;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Header / Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--primary); color: #fff; font-weight: 700;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+
+  .topbar h1 { margin: 0; font-size: 1.05rem; }
+  .subtitle { margin: 0; font-size: 0.78rem; color: var(--muted); }
+  .nav-desktop { display: flex; gap: 6px; }
+
+  .nav-btn {
+    border: 0; background: transparent; padding: 8px 14px; border-radius: 8px;
+    cursor: pointer; color: var(--muted); font-weight: 600; font-size: 0.88rem;
+  }
+  .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+  .nav-btn.active { background: #eff6ff; color: var(--primary); }
+
+  /* Aksesibilitas keyboard */
+  .nav-btn:focus-visible, .mnav-btn:focus-visible, .btn:focus-visible,
+  .seg-btn:focus-visible, .chip:focus-visible, .ex-reset:focus-visible,
+  .ex-tab-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Container & Layout */
+  .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-card {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff; padding: 28px; border-radius: var(--radius);
+    margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .hero-card h2 { margin: 10px 0 8px; font-size: 1.5rem; }
+  .hero-card p { margin: 0 0 18px; max-width: 720px; opacity: 0.94; }
+  .pill {
+    display: inline-block; font-size: 0.75rem; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.18);
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .card.clickable { cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+  .card.clickable:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .card h3 { margin: 0 0 10px; font-size: 1rem; }
+
+  .card-tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+  }
+  .tag-blue { background: #dbeafe; color: #1e40af; }
+  .tag-green { background: #d1fae5; color: #065f46; }
+  .tag-purple { background: #ede9fe; color: #5b21b6; }
+  .card-meta {
+    margin-top: 12px; font-size: 0.76rem; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Section Header & Controls */
+  .section-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .section-header h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .section-header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  .controls-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 10px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .btn {
+    border: 1px solid transparent; padding: 8px 13px; border-radius: 8px;
+    font-weight: 600; font-size: 0.85rem; cursor: pointer;
+  }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-dark); }
+  .btn.secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+  .btn.secondary:hover { background: #e2e8f0; }
+
+  .step-info { font-size: 0.86rem; font-weight: 600; color: var(--primary); }
+
+  .segmented { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 10px; }
+  .seg-btn {
+    border: 0; background: transparent; padding: 6px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 0.82rem; font-weight: 600; color: #475569;
+  }
+  .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  .sensitivity-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .label-small { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 5px 11px; border-radius: 999px; font-size: 0.8rem;
+    font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+
+  /* Visualisasi SVG */
+  .viz-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .badge-info {
+    font-size: 0.75rem; font-weight: 700; padding: 3px 9px;
+    border-radius: 999px; background: #eff6ff; color: var(--primary);
+  }
+  .svg-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt); }
+  .viz-svg { width: 100%; min-width: 540px; height: auto; display: block; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 0.78rem; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+  .dot-default { background: #fff; border: 2px solid #94a3b8; }
+  .dot-active { background: #f59e0b; }
+  .dot-final { background: #10b981; }
+  .line-path { display: inline-block; width: 16px; height: 3px; background: #2563eb; vertical-align: middle; margin-right: 4px; }
+
+  /* Summary & Callout */
+  .summary-list { display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+  .summary-item {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 8px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+  }
+  .callout {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    background: #eff6ff; border-left: 4px solid var(--primary); font-size: 0.84rem;
+  }
+
+  /* Tabel Responsif */
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 560px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+  th { background: var(--surface-alt); font-weight: 700; }
+  td.sticky-col, th.sticky-col { position: sticky; left: 0; background: var(--surface); font-weight: 700; z-index: 2; }
+  th.sticky-col { background: var(--surface-alt); }
+  tr.row-active td { background: #fef3c7; }
+  tr.row-active td.sticky-col { background: #fef3c7; }
+
+  /* Tree Sequence Chips */
+  .chip-sequence { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seq-item {
+    padding: 5px 10px; border-radius: 8px; background: #d1fae5;
+    color: #065f46; font-size: 0.82rem; font-weight: 600;
+  }
+  .seq-item.current { background: #f59e0b; color: #fff; }
+
+  /* RSA */
+  .formula-box {
+    background: var(--surface-alt); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 0.9rem;
+  }
+  .trace-list { margin-top: 6px; font-size: 0.82rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kv {
+    background: var(--surface-alt); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; display: flex; flex-direction: column;
+  }
+  .kv span { font-size: 0.76rem; color: var(--muted); }
+  .kv strong { font-size: 1rem; margin-top: 2px; }
+  .small-muted { font-size: 0.8rem; color: var(--muted); margin: 4px 0 0; }
+  .mt-1 { margin-top: 12px; }
+
+  /* Checklist & Code */
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-row {
+    display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
+    border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.88rem;
+  }
+  .check-row input { margin-top: 3px; accent-color: var(--primary); }
+  .progress-wrap { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-size: 0.82rem; font-weight: 600; }
+  .progress-bar { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--success); transition: width 0.25s ease; }
+
+  .code-block {
+    background: #0f172a; color: #e2e8f0; padding: 12px 14px;
+    border-radius: 10px; overflow-x: auto; font-size: 0.8rem; margin: 0;
+  }
+  .clean-list { margin: 8px 0 0; padding-left: 18px; font-size: 0.88rem; }
+
+  /* Mobile Bottom Nav */
+  .nav-mobile {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 6px 4px; justify-content: space-around;
+  }
+  .mnav-btn {
+    border: 0; background: transparent; font-size: 0.78rem; font-weight: 700;
+    color: var(--muted); padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  }
+  .mnav-btn.active { color: var(--primary); background: #eff6ff; }
+
+  /* ===== Latihan Interaktif ===== */
+  .ex-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }
+  .ex-tab-btn {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 10px;
+    padding: 8px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: var(--muted);
+  }
+  .ex-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .ex-block { display: none; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .ex-block.active { display: block; }
+  .ex-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .ex-head b { font-size: 0.95rem; }
+  .ex-head .hint { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .ex-meta { display: flex; align-items: center; gap: 10px; }
+  .ex-progress { font-weight: 800; color: var(--primary); font-size: 0.85rem; white-space: nowrap; }
+  .ex-reset {
+    border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px;
+    padding: 6px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; color: var(--muted);
+  }
+  .ex-reset:hover { background: #e2e8f0; }
+  .ex-stage { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+  .ex-pool { border: 1.5px dashed #b6c4d8; border-radius: 14px; padding: 14px; background: #fbfdff; min-height: 120px; }
+  .ex-pool h4, .ex-side h4 { margin: 0 0 10px; font-size: 0.88rem; }
+  .ex-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px 13px; margin-bottom: 9px; font-size: 0.85rem;
+    cursor: grab; user-select: none; box-shadow: 0 1px 2px rgba(15,23,42,.06);
+  }
+  .ex-card:active { cursor: grabbing; }
+  .ex-card.ok { border-color: var(--success); background: #f0fdf4; cursor: default; }
+  .ex-card .fb { display: none; font-size: 0.78rem; color: #14532d; margin-top: 5px; font-weight: 600; }
+  .ex-card.ok .fb { display: block; }
+  .ex-bins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ex-bins.tri { grid-template-columns: 1fr 1fr 1fr; }
+  .ex-bins.quad { grid-template-columns: 1fr 1fr; }
+  .ex-dropzone {
+    border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 12px; min-height: 140px; background: var(--surface-alt);
+  }
+  .ex-dropzone.over { outline: 2px dashed var(--primary); outline-offset: 2px; }
+  .ex-dropzone h4 { margin: 0 0 8px; font-size: 0.84rem; }
+  .ex-msg { font-size: 0.83rem; font-weight: 600; min-height: 20px; margin-top: 12px; }
+  .ex-msg.bad { color: #b91c1c; }
+  .ex-msg.good { color: var(--success); }
+  .ex-slot { min-height: 52px; border: 1.5px dashed #b6c4d8; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; background: #fbfdff; }
+  .ex-slot .slot-head { font-size: 0.78rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+  .ex-slot.over { outline: 2px dashed var(--success); }
+  .ex-slot.ok { border-style: solid; border-color: var(--success); background: #f0fdf4; }
+
+  /* ===== Kartu kode Python (latihan drag-drop) ===== */
+  .ex-code-card code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem; white-space: pre; background: #f1f5f9;
+    border-radius: 7px; padding: 5px 8px; display: block; color: #0f172a;
+    overflow-x: auto;
+  }
+  .ex-card.ok.ex-code-card { background: #f0fdf4; }
+
+  /* ===== Modal cuplikan kode ===== */
+  .code-btn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .code-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .code-modal[hidden] { display: none; }
+  .code-modal-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.55); }
+  .code-modal-box {
+    position: relative; background: #fff; border-radius: 14px; width: min(760px, 100%);
+    max-height: 84vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(15,23,42,.35); overflow: hidden;
+  }
+  .code-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px 10px; border-bottom: 1px solid var(--border); }
+  .code-modal-head h3 { margin: 0; font-size: 0.95rem; }
+  .code-modal-sub { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+  .code-modal-close { border: 1px solid var(--border); background: var(--surface-alt); border-radius: 10px; width: 34px; height: 34px; cursor: pointer; font-size: 0.95rem; flex: none; }
+  .code-modal-close:hover { background: #e2e8f0; }
+  .code-modal-body {
+    margin: 14px 18px 6px; padding: 14px 16px; background: #0f172a; color: #e2e8f0;
+    border-radius: 12px; overflow: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem; line-height: 1.55; white-space: pre;
+  }
+  .code-modal-note { margin: 8px 18px 16px; font-size: 0.78rem; color: var(--muted); }
+
+  /* ===== Modul MST ===== */
+  .mst-dash { stroke-dasharray: 6 4; }
+  .mst-compare li { margin-bottom: 6px; }
+  .callout.good { border-left-color: var(--success); }
+  .callout.bad { border-left-color: #ef4444; }
+  #p3-table tr.row-diff td { background: #fef2f2; }
+
+  /* ===== Modul P4: matriks relasi ===== */
+  .p4-grid { display: grid; grid-template-columns: 34px repeat(3, 46px); gap: 6px; justify-content: start; margin-top: 8px; }
+  .p4-head { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: var(--muted); }
+  .p4-cell { height: 38px; border: 1px solid var(--border); background: #fff; border-radius: 9px; cursor: pointer; font-weight: 800; color: transparent; }
+  .p4-cell.on { background: var(--primary); color: #fff; }
+  .p4-cell.p4-diag.on { background: var(--success); }
+  .p4-badges { display: flex; flex-direction: column; gap: 8px; }
+  .p4-pairs { font-family: ui-monospace, Menlo, monospace; font-size: 0.82rem; }
+
+  /* ===== Modul P5: rekursi vs rumus tertutup ===== */
+  .p5-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .p5-controls label { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+  .p5-controls select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
+  .p5-formula { font-family: ui-monospace, Menlo, monospace; margin-top: 6px; font-size: 0.86rem; white-space: pre-wrap; }
+  #p5-table td.mismatch { background: #fef2f2; }
+
+  /* ===== Modul P6: visualisasi graf JSON ===== */
+  .p6-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .p6-json {
+    width: 100%; min-height: 180px; resize: vertical; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.76rem; background: #0f172a; color: #e2e8f0; line-height: 1.45;
+  }
+  #p6-svg { width: 100%; min-width: 620px; height: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
+  .p6-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .p6-stat { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .p6-stat span { display: block; font-size: 0.74rem; color: var(--muted); }
+  .p6-stat strong { display: block; margin-top: 3px; font-size: 1.05rem; }
+  @media (max-width: 720px) { .p6-stats { grid-template-columns: 1fr 1fr; } }
+  .tok-kw { color: #c084fc; } .tok-num { color: #fbbf24; }
+  .tok-str { color: #86efac; } .tok-cm { color: #7d8aa3; font-style: italic; }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 860px) {
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    .ex-stage { grid-template-columns: 1fr; }
+    .ex-bins, .ex-bins.tri, .ex-bins.quad { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .nav-desktop { display: none; }
+    .nav-mobile { display: flex; }
+    .hero-card { padding: 20px; }
+    .hero-card h2 { font-size: 1.25rem; }
+    .container { padding-bottom: 88px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">MD</div>
+      <div>
+        <h1>UAS Matematika Diskrit</h1>
+        <p class="subtitle">STMIK Antar Bangsa · Jalur A (W1, W2, P1)</p>
+      </div>
+    </div>
+    <nav class="nav-desktop" aria-label="Navigasi utama">
+      <button class="nav-btn active" data-tab="beranda">Beranda</button>
+      <button class="nav-btn" data-tab="w2">W2: Dijkstra</button>
+      <button class="nav-btn" data-tab="mst">MST: Kruskal–Prim</button>
+      <button class="nav-btn" data-tab="w1">W1: Pohon Biner</button>
+      <button class="nav-btn" data-tab="p1">P1: RSA</button>
+      <button class="nav-btn" data-tab="p2">P2: Kata Sandi</button>
+      <button class="nav-btn" data-tab="p3">P3: Tabel Kebenaran</button>
+      <button class="nav-btn" data-tab="p4">P4: Relasi</button>
+      <button class="nav-btn" data-tab="p5">P5: Rekursi</button>
+      <button class="nav-btn" data-tab="p6">P6: Graf JSON</button>
+      <button class="nav-btn" data-tab="latihan">Latihan Interaktif</button>
+      <button class="nav-btn" data-tab="panduan">Panduan</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB BERANDA -->
+    <section id="tab-beranda" class="tab-panel active">
+      <div class="hero-card">
+        <span class="pill">Portofolio Jalur A · 2026</span>
+        <h2>Optimasi Rute Gudang, Hierarki Pohon Biner &amp; RSA Mainan</h2>
+        <p>
+          Media belajar interaktif sekaligus dashboard pendamping tugas UAS Matematika Diskrit.
+          Seluruh data pada versi ini menggunakan nilai bawaan (<em>hard-coded</em>) yang sinkron
+          100% dengan skrip Python dan pengujian otomatis di repositori.
+        </p>
+        <div class="hero-actions">
+          <button class="btn primary" data-goto="w2">Mulai Simulasi Dijkstra</button>
+          <button class="btn secondary" data-goto="latihan">Buka Latihan Interaktif</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="card clickable" data-goto="w2">
+          <div class="card-tag tag-blue">W2 · Studi Kasus Utama</div>
+          <h3>Graf &amp; Rute Dijkstra</h3>
+          <p>7 gudang &amp; 10 jalur (biaya ribu rupiah) serta dataset jaringan kampus. Lengkap dengan tabel iterasi dan uji sensitivitas.</p>
+          <div class="card-meta">src/graf_gudang.py · data/jaringan_contoh.json</div>
+        </article>
+
+        <article class="card clickable" data-goto="w1">
+          <div class="card-tag tag-green">W1 · Struktur Data</div>
+          <h3>Pohon Biner (BST)</h3>
+          <p>Hierarki 11 kode rak barang gudang (tinggi 3) dengan simulasi traversal preorder, inorder, dan postorder.</p>
+          <div class="card-meta">src/pohon_biner.py</div>
+        </article>
+
+        <article class="card clickable" data-goto="p1">
+          <div class="card-tag tag-purple">P1 · Skrip Pilihan</div>
+          <h3>RSA &amp; Modular</h3>
+          <p>Demo GCD Euclidean, invers modular, pembangkitan kunci (p=61, q=53, e=17), enkripsi &amp; dekripsi pesan <code>GUDANG-A1</code>.</p>
+          <div class="card-meta">src/rsa_modular.py</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB W2: GRAF & DIJKSTRA -->
+    <section id="tab-w2" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>W2: Algoritma Dijkstra &amp; Rute Pengiriman</h2>
+          <p>Telusuri proses relaksasi sisi langkah demi langkah dan bandingkan skenario perubahan jalur.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Pilih dataset graf">
+          <button class="seg-btn active" data-dataset="gudang">Graf Gudang (W2)</button>
+          <button class="seg-btn" data-dataset="kampus">Jaringan Kampus (JSON)</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button id="dijk-reset" class="btn secondary">Reset</button>
+          <button id="dijk-prev" class="btn secondary">◀ Prev</button>
+          <button id="dijk-play" class="btn primary">▶ Putar</button>
+          <button id="dijk-next" class="btn secondary">Next ▶</button>
+        </div>
+        <button class="btn secondary code-btn" data-code="w2_relax">&lt;/&gt; Cuplikan kode</button>
+        <div class="step-info" id="dijk-step-label">Iterasi 0 / 7</div>
+      </div>
+
+      <div id="sensitivity-bar" class="sensitivity-bar">
+        <span class="label-small">Uji Sensitivitas (W2):</span>
+        <button class="chip active" data-scenario="normal">Normal</button>
+        <button class="chip" data-scenario="putus_bc">Putus B–C</button>
+        <button class="chip" data-scenario="putus_bd">Putus B–D</button>
+        <button class="chip" data-scenario="turun_fg">F–G = 1</button>
+        <button class="chip code-btn" data-code="w2_tambah">Kode skenario</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card viz-card">
+          <div class="viz-header">
+            <h3 id="graf-title">Jaringan Gudang (satuan: ribu rupiah)</h3>
+            <span class="badge-info">Asal: A</span>
+          </div>
+          <div class="svg-scroll">
+            <svg id="graf-svg" viewBox="0 0 640 360" class="viz-svg" aria-label="Visualisasi graf Dijkstra"></svg>
+          </div>
+          <div class="legend">
+            <span><i class="dot dot-default"></i> Belum final</span>
+            <span><i class="dot dot-active"></i> Dipilih saat ini</span>
+            <span><i class="dot dot-final"></i> Final (dikunjungi)</span>
+            <span><i class="line-path"></i> Jalur termurah ke G</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Ringkasan Jalur Termurah dari A</h3>
+          <div id="dijk-summary" class="summary-list"></div>
+          <div id="dijk-note" class="callout"></div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <h3>Tabel Iterasi Dijkstra</h3>
+        <div class="table-scroll">
+          <table id="dijk-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB MST: KRUSKAL & PRIM -->
+    <section id="tab-mst" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>MST: Kruskal &amp; Prim — Pohon Rentang Minimum</h2>
+          <p>Tujuan berbeda dari Dijkstra: menyambung <strong>seluruh simpul</strong> dengan total bobot terkecil, bukan mencari satu rute.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Pilih algoritma MST">
+          <button class="seg-btn active" data-mst-mode="kruskal">Kruskal</button>
+          <button class="seg-btn" data-mst-mode="prim">Prim</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button id="mst-reset" class="btn secondary">Reset</button>
+          <button id="mst-prev" class="btn secondary">◀ Prev</button>
+          <button id="mst-play" class="btn primary">▶ Putar</button>
+          <button id="mst-next" class="btn secondary">Next ▶</button>
+        </div>
+        <button class="btn secondary code-btn" data-code="mst_auto">&lt;/&gt; Cuplikan algoritma</button>
+        <div class="step-info" id="mst-step-label">Langkah 0 / 0</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card viz-card">
+          <div class="viz-header">
+            <h3 id="mst-title">Graf gudang · Kruskal</h3>
+            <span class="badge-info">7 simpul · 6 sisi MST</span>
+          </div>
+          <div class="svg-scroll">
+            <svg id="mst-svg" viewBox="0 0 640 360" class="viz-svg" aria-label="Visualisasi pohon rentang minimum"></svg>
+          </div>
+          <div class="legend">
+            <span><i class="dot dot-final"></i> Sisi MST diterima</span>
+            <span><i class="dot dot-default"></i> Belum / di luar MST</span>
+            <span><i class="dot dot-active"></i> Kandidat Prim</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Hasil Pohon Rentang Minimum</h3>
+          <div id="mst-summary" class="summary-list"></div>
+          <div id="mst-note" class="callout"></div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <h3 id="mst-table-title">Tabel Iterasi Kruskal</h3>
+        <div class="table-scroll">
+          <table id="mst-table">
+            <thead>
+              <tr><th>Langkah</th><th>Sisi</th><th>Bobot</th><th>Keputusan</th><th>Total MST</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card mst-compare">
+          <h3>Kapan memakai apa?</h3>
+          <ul class="clean-list">
+            <li><strong>Dijkstra</strong>: mencari jarak/rute terpendek <em>satu pasang</em> simpul (A ke G); bobot negatif tidak dijamin benar.</li>
+            <li><strong>Kruskal</strong>: sortir semua sisi dari bobot terkecil, lalu pakai Union-Find untuk menolak sisi siklus.</li>
+            <li><strong>Prim</strong>: menumbuhkan pohon dari satu akar dengan antrean prioritas; tiap langkah menambah satu simpul.</li>
+            <li>Total MST di graf ini = <strong>15</strong> (6 sisi), sedangkan rute A→G Dijkstra = <strong>14</strong> — tujuannya berbeda, jadi angkanya tidak saling menggantikan.</li>
+          </ul>
+        </div>
+        <div class="card mst-compare">
+          <h3>Catatan batasan (analisis kritis)</h3>
+          <ul class="clean-list">
+            <li>Bobot negatif tetap boleh di MST; Dijkstra tidak menjamin hasil benar pada bobot negatif.</li>
+            <li>Pada graf tak terhubung, hasilnya menjadi hutan (forest), bukan satu pohon tunggal.</li>
+            <li>Bila ada bobot yang sama, MST dapat lebih dari satu, tetapi total minimumnya tetap sama.</li>
+            <li>Bobot di sini data sintetis; belum memuat kapasitas jalur, biaya operasi, atau kendala waktu kirim.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB W1: POHON BINER -->
+    <section id="tab-w1" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>W1: Pohon Biner Hierarki Kategori Rak</h2>
+          <p>11 simpul kode rak gudang (BST). Total simpul: <strong>11</strong> · Tinggi pohon: <strong>3</strong> (akar = 0).</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Pilih traversal">
+          <button class="seg-btn active" data-trav="preorder">Preorder</button>
+          <button class="seg-btn" data-trav="inorder">Inorder</button>
+          <button class="seg-btn" data-trav="postorder">Postorder</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button id="tree-reset" class="btn secondary">Reset</button>
+          <button id="tree-prev" class="btn secondary">◀ Prev</button>
+          <button id="tree-play" class="btn primary">▶ Putar</button>
+          <button id="tree-next" class="btn secondary">Next ▶</button>
+        </div>
+        <button class="btn secondary code-btn" data-code="w1_tree">&lt;/&gt; Cuplikan traversal</button>
+        <div class="step-info" id="tree-step-label">Langkah 0 / 11</div>
+      </div>
+
+      <div class="card viz-card">
+        <div class="viz-header">
+          <h3 id="tree-mode-title">Preorder (Akar → Kiri → Kanan)</h3>
+          <span class="badge-info">Akar: 50</span>
+          <button class="btn secondary code-btn" data-code="w1_sisip" style="margin-left:auto;">&lt;/&gt; Sisip BST</button>
+        </div>
+        <div class="svg-scroll">
+          <svg id="tree-svg" viewBox="0 0 760 350" class="viz-svg" aria-label="Visualisasi pohon biner"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Urutan Output Traversal</h3>
+        <div id="tree-output" class="chip-sequence"></div>
+      </div>
+    </section>
+
+    <!-- TAB P1: RSA & MODULAR -->
+    <section id="tab-p1" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>P1: Kalkulator Modular &amp; RSA Mainan</h2>
+          <p>Simulasi edukasi aritmetika modular serta siklus enkripsi/dekripsi kode pengiriman pendek.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Algoritma Euclid &amp; Invers Modular</h3>
+          <div class="formula-box">
+            <div><strong>GCD(252, 105)</strong> = <span id="rsa-gcd-val">21</span></div>
+            <div id="rsa-gcd-steps" class="trace-list"></div>
+          </div>
+          <div class="formula-box">
+            <div><strong>Invers modular 7 mod 26</strong> = <span id="rsa-inv-val">15</span></div>
+            <p class="small-muted">Cek: (7 × 15) mod 26 = 105 mod 26 = <strong>1</strong></p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn secondary code-btn" data-code="p1_gcd">&lt;/&gt; gcd_euclidean</button>
+            <button class="btn secondary code-btn" data-code="p1_invers">&lt;/&gt; invers_modular</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Pembangkitan Kunci RSA Mainan</h3>
+          <div class="kv-grid">
+            <div class="kv"><span>Prima p</span><strong>61</strong></div>
+            <div class="kv"><span>Prima q</span><strong>53</strong></div>
+            <div class="kv"><span>Modulus n = p × q</span><strong>3233</strong></div>
+            <div class="kv"><span>φ(n) = (p-1)(q-1)</span><strong>3120</strong></div>
+            <div class="kv"><span>Publik (e, n)</span><strong>(17, 3233)</strong></div>
+            <div class="kv"><span>Privat (d, n)</span><strong>(2753, 3233)</strong></div>
+          </div>
+          <p class="small-muted mt-1">
+            Catatan: prima kecil tanpa <em>padding</em> acak hanya untuk pembelajaran, bukan keamanan nyata.
+          </p>
+          <div style="margin-top:10px;">
+            <button class="btn secondary code-btn" data-code="p1_kunci">&lt;/&gt; Bangun kunci RSA</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="viz-header">
+          <h3>3. Simulasi Enkripsi &amp; Dekripsi: <code>GUDANG-A1</code></h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
+            <button class="btn secondary code-btn" data-code="p1_enk">&lt;/&gt; enkripsi_teks</button>
+            <button class="btn secondary code-btn" data-code="p1_dek">&lt;/&gt; dekripsi_teks</button>
+            <button id="rsa-run-btn" class="btn primary">Jalankan Trace Karakter</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table id="rsa-table">
+            <thead>
+              <tr>
+                <th>Karakter</th>
+                <th>ASCII (m)</th>
+                <th>Enkripsi (m<sup>17</sup> mod 3233)</th>
+                <th>Dekripsi (c<sup>2753</sup> mod 3233)</th>
+                <th>Hasil</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="rsa-final" class="callout mt-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB P2: KEKUATAN KATA SANDI -->
+    <section id="tab-p2" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>P2: Penganalisis Kekuatan Kata Sandi</h2>
+          <p>Ruang kunci = ukuran alfabet<sup>panjang</sup>; estimasi waktu tebak bergantung pada kecepatan yang diasumsikan.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary code-btn" data-code="p2_ruang">&lt;/&gt; Ruang kunci</button>
+          <button class="btn secondary code-btn" data-code="p2_waktu">&lt;/&gt; Estimasi waktu</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hitung kebijakan Anda</h3>
+          <div class="kv-grid">
+            <label class="kv"><span>Panjang karakter (L)</span>
+              <select id="p2-len">
+                <option value="4">4</option><option value="6">6</option>
+                <option value="8" selected>8</option><option value="10">10</option>
+                <option value="12">12</option><option value="14">14</option>
+              </select>
+            </label>
+            <label class="kv"><span>Ukuran alfabet (A)</span>
+              <select id="p2-alpha">
+                <option value="10">10 — angka 0–9</option>
+                <option value="26" selected>26 — huruf kecil a–z</option>
+                <option value="52">52 — huruf besar + kecil</option>
+                <option value="62">62 — alfanumerik</option>
+                <option value="94">94 — ASCII cetak lengkap</option>
+              </select>
+            </label>
+          </div>
+          <div id="p2-result" class="formula-box"></div>
+          <div id="p2-preset-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Asumsi kecepatan tebak (label eksplisit)</h3>
+          <ul class="clean-list">
+            <li><strong>1.000 tebakan/detik</strong> — perangkat lambat / penelusuran tanpa optimized hash.</li>
+            <li><strong>1.000.000 tebakan/detik</strong> — satu CPU Modern untuk hash cepat.</li>
+            <li><strong>1 miliar tebakan/detik</strong> — array GPU teroptimasi (asumsi atas, bukan kondisi pasti).</li>
+            <li>Worst case memeriksa seluruh ruang; rata-rata memeriksa separuh ruang sebelum ditemukan.</li>
+          </ul>
+          <div class="callout">
+            Kritis: estimasi ini belum menghitung kebijakan pemblokiran, hash + salt, rate-limit login, maupun biaya perangkat.
+          </div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <h3>Perbandingan kebijakan (worst case)</h3>
+        <div class="table-scroll">
+          <table id="p2-table">
+            <thead>
+              <tr><th>Kebijakan</th><th>Alfabet A</th><th>Panjang L</th><th>Ruang kunci A<sup>L</sup></th><th>@1 rb/dtk</th><th>@1 jt/dtk</th><th>@1 M/dtk</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB P3: TABEL KE BENARAN -->
+    <section id="tab-p3" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>P3: Tabel Kebenaran &amp; Kesetaraan Proposisi</h2>
+          <p>Bandingkan dua rumus pada seluruh kombinasi nilai; setara bila kolom kebenarannya identik di setiap baris.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary code-btn" data-code="p3_tabel">&lt;/&gt; Tabel iteratif</button>
+          <button class="btn secondary code-btn" data-code="p3_setara">&lt;/&gt; Cek kesetaraan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="viz-header">
+          <div>
+            <h3 style="margin:0;">Pasangan rumus</h3>
+            <select id="p3-preset" style="margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);">
+              <option value="demorgan">De Morgan: ¬(p ∧ q) vs ¬p ∨ ¬q</option>
+              <option value="implikasi">Implikasi: p → q vs ¬p ∨ q</option>
+              <option value="kontraposisi">Kontraposisi: p → q vs ¬q → ¬p</option>
+              <option value="xor">XOR vs Biconditional: p ⊕ q vs p ↔ q</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            <div class="formula-box"><strong>Rumus A</strong><div id="p3-f1" style="font-size:1.05rem;margin-top:4px;"></div></div>
+            <div class="formula-box"><strong>Rumus B</strong><div id="p3-f2" style="font-size:1.05rem;margin-top:4px;"></div></div>
+          </div>
+        </div>
+        <div id="p3-equiv" class="callout mt-1"></div>
+      </div>
+
+      <div class="card table-card">
+        <h3>Tabel kebenaran</h3>
+        <div class="table-scroll">
+          <table id="p3-table">
+            <thead>
+              <tr><th>p</th><th>q</th><th id="p3-th1">Rumus A</th><th id="p3-th2">Rumus B</th><th>Cocok?</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="small-muted mt-1">Keterangan: B = Benar (True), S = Salah (False). Baris dengan tanda ✗ menunjukkan rumus A dan B berbeda.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Cara membaca</h3>
+          <ul class="clean-list">
+            <li><strong>∧</strong> (dan) benar hanya bila kedua komponen benar; <strong>∨</strong> (atau) benar bila minimal satu benar.</li>
+            <li><strong>¬</strong> (bukan) membalik nilai kebenaran.</li>
+            <li><strong>p → q</strong> salah hanya saat p benar dan q salah; setara dengan <strong>¬p ∨ q</strong>.</li>
+            <li><strong>p ↔ q</strong> benar bila nilai keduanya sama; <strong>p ⊕ q</strong> benar bila berbeda.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Catatan kritis</h3>
+          <ul class="clean-list">
+            <li>“Terlihat mirip” belum cukup; kesetaraan diuji pada <strong>seluruh baris</strong>, bukan contoh satu kasus.</li>
+            <li>Dua rumus dengan struktur berbeda dapat setara (mis. kontraposisi).</li>
+            <li>Untuk tiga variabel ada 2³ = 8 baris; jumlah baris bertambah dua kali lipat tiap variabel tambahan.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB P4: SIFAT RELASI -->
+    <section id="tab-p4" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>P4: Sifat Relasi pada Matriks</h2>
+          <p>Himpunan {1, 2, 3}; klik sel matriks untuk membentuk pasangan (a, b), lalu periksa refleksif, simetris, dan transitif.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary code-btn" data-code="p4_sifat">&lt;/&gt; Tiga sifat</button>
+          <button class="btn secondary code-btn" data-code="p4_bukti">&lt;/&gt; Bukti pelanggaran</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Matriks relasi R</h3>
+          <div id="p4-preset-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+          <div id="p4-matrix"></div>
+          <p class="small-muted mt-1">Baris = a, kolom = b; sel hijau diagonal adalah (a, a). Klik untuk menambah/menghapus pasangan.</p>
+          <div class="formula-box">
+            <strong>Pasangan R</strong>
+            <div id="p4-pairs" class="p4-pairs mt-1"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Hasil pemeriksaan</h3>
+          <div class="p4-badges">
+            <div id="p4-refl" class="callout"></div>
+            <div id="p4-sim" class="callout"></div>
+            <div id="p4-tra" class="callout"></div>
+          </div>
+          <ul class="clean-list mt-1">
+            <li><strong>Refleksif</strong>: setiap elemen x memiliki (x, x) — seluruh diagonal terisi.</li>
+            <li><strong>Simetris</strong>: setiap (a, b) disertai (b, a) — matriks simetris terhadap diagonal.</li>
+            <li><strong>Transitif</strong>: bila ada (a, b) dan (b, c), maka (a, c) harus ada.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Catatan kritis</h3>
+        <ul class="clean-list">
+          <li>Tiga sifat terpisah: relatif bisa simetris tetapi tidak transitif, atau refleksif tetapi tidak simetris.</li>
+          <li>Transitif tidak menuntut pasangan baru untuk setiap sel; hanya rantai dua langkah yang harus tertutup.</li>
+          <li>Contoh hubungan pada himpunan kecil membantu memahami definisi sebelum diterapkan pada matriks relasi yang lebih besar.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB P5: REKURSI DAN INDUKSI NUMERIK -->
+    <section id="tab-p5" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>P5: Penguji Rekursi dan Induksi Numerik</h2>
+          <p>Membandingkan fungsi rekursif dengan rumus tertutup untuk n = 1 sampai N pada deret dasar.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary code-btn" data-code="p5_rekursif">&lt;/&gt; Fungsi rekursif</button>
+          <button class="btn secondary code-btn" data-code="p5_induksi">&lt;/&gt; Uji induksi</button>
+        </div>
+      </div>
+
+      <div class="p5-controls controls-bar">
+        <div class="btn-group" id="p5-preset-row"></div>
+        <label for="p5-n">Maksimum N
+          <select id="p5-n">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="4" selected>4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Nilai rekursif vs rumus tertutup</h3>
+          <div class="formula-box">
+            <strong>Bentuk rekursif</strong>
+            <div id="p5-rec-formula" class="p5-formula"></div>
+          </div>
+          <div class="formula-box">
+            <strong>Rumus tertutup</strong>
+            <div id="p5-closed-formula" class="p5-formula"></div>
+          </div>
+          <div class="table-scroll">
+            <table id="p5-table">
+              <thead><tr><th>n</th><th>Hasil rekursif</th><th>Hasil tertutup</th><th>Selisih</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="p5-match" class="callout"></div>
+        </div>
+
+        <div class="card">
+          <h3>Bukti induksi numerik</h3>
+          <div id="p5-basis" class="callout"></div>
+          <div class="formula-box mt-1">
+            <strong>Langkah induksi</strong>
+            <div id="p5-step" class="p5-formula"></div>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Basis</strong>: cek rumus tertutup pada n = 1.</li>
+            <li><strong>Hipotesis</strong>: anggap rumus berlaku untuk n = k.</li>
+            <li><strong>Langkah</strong>: turunkan nilai untuk n = k + 1 menggunakan hipotesis.</li>
+            <li><strong>Kesimpulan</strong>: bila basis dan langkah benar, rumus berlaku untuk semua n ≥ 1.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Jejak penurunan pada N terpilih</h3>
+        <div id="p5-trace" class="trace-list"></div>
+        <p class="small-muted">Rekursi menurun dari N ke basis; rumus tertutup langsung menghitung nilai akhir tanpa menumpuk pemanggilan.</p>
+      </div>
+    </section>
+
+    <!-- TAB P6: VISUALISASI GRAF JSON -->
+    <section id="tab-p6" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>P6: Visualisasi Graf Berbobot dari JSON</h2>
+          <p>Muat data JSON bawaan, ubah manual, atau unggah berkas lokal; halaman tetap mandiri tanpa <code>fetch</code>.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary code-btn" data-code="p6_muat">&lt;/&gt; Muat JSON</button>
+          <button class="btn secondary code-btn" data-code="p6_gambar">&lt;/&gt; Gambar graf</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Data JSON</h3>
+          <div class="p6-toolbar" id="p6-preset-row"></div>
+          <textarea id="p6-json" class="p6-json" spellcheck="false" aria-label="Data JSON graf"></textarea>
+          <div class="p6-toolbar mt-1">
+            <button id="p6-load" class="btn primary">Muat JSON</button>
+            <label class="btn secondary" style="cursor:pointer;">Unggah berkas JSON<input id="p6-file" type="file" accept=".json,application/json" hidden /></label>
+          </div>
+          <div id="p6-status" class="callout"></div>
+        </div>
+
+        <div class="card">
+          <h3>Peta graf berbobot</h3>
+          <svg id="p6-svg" viewBox="0 0 640 360" role="img" aria-label="Visualisasi graf berbobot"></svg>
+          <div class="p6-stats">
+            <div class="p6-stat"><span>Simpul</span><strong id="p6-nodes">–</strong></div>
+            <div class="p6-stat"><span>Sisi</span><strong id="p6-edges">–</strong></div>
+            <div class="p6-stat"><span>Total bobot</span><strong id="p6-weight">–</strong></div>
+            <div class="p6-stat"><span>Komponen</span><strong id="p6-components">–</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Daftar adjasensi tidak terarah</h3>
+        <pre id="p6-adj" class="code-block"></pre>
+        <p class="small-muted">Validasi minimal: simpul dan sisi berupa larasan; setiap sisi menyebut simpul yang terdaftar; bobot berupa angka. Graf terputus dan graf kosong tetap digambar dengan status yang jelas.</p>
+      </div>
+    </section>
+
+    <!-- TAB LATIHAN INTERAKTIF -->
+    <section id="tab-latihan" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Latihan Interaktif</h2>
+          <p>Seret kartu ke kotak/slot yang tepat. Umpan balik muncul per kartu; tiap latihan punya skor dan tombol Ulangi.</p>
+        </div>
+      </div>
+
+      <div class="ex-tabs" role="group" aria-label="Pilih modul latihan">
+        <button class="ex-tab-btn active" data-mod="w2">W2 · Dijkstra</button>
+        <button class="ex-tab-btn" data-mod="w1">W1 · Pohon Biner</button>
+        <button class="ex-tab-btn" data-mod="p1">P1 · RSA &amp; Modular</button>
+        <button class="ex-tab-btn" data-mod="mst">MST · Kruskal/Prim</button>
+        <button class="ex-tab-btn" data-mod="p2">P2 · Kata Sandi</button>
+        <button class="ex-tab-btn" data-mod="p3">P3 · Tabel Kebenaran</button>
+        <button class="ex-tab-btn" data-mod="p4">P4 · Relasi</button>
+        <button class="ex-tab-btn" data-mod="p5">P5 · Rekursi</button>
+        <button class="ex-tab-btn" data-mod="p6">P6 · Graf JSON</button>
+      </div>
+
+      <!-- ===== Modul W2 ===== -->
+      <div class="ex-block active" data-module="w2">
+        <div class="ex-head">
+          <div><b>Latihan 1 · Ciri Dijkstra vs BFS</b><span class="hint">Tarik kartu ke metode yang paling tepat.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex1Score"></span><button class="ex-reset" data-reset="1">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="1"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="dijk"><h4>⚙ Dijkstra (graf berbobot)</h4><div data-drop-list="1" data-bin="dijk"></div></div>
+            <div class="ex-dropzone" data-bin="bfs"><h4>🔵 BFS (per lompatan / hop)</h4><div data-drop-list="1" data-bin="bfs"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="1"></div>
+      </div>
+
+      <div class="ex-block" data-module="w2">
+        <div class="ex-head">
+          <div><b>Latihan 2 · Urutan langkah relaksasi Dijkstra</b><span class="hint">Susun kartu pada slot sesuai urutan algoritma.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex2Score"></span><button class="ex-reset" data-reset="2">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Langkah teracak</h4><div data-list="2"></div></div>
+          <div class="ex-side"><h4>Slot urutan langkah</h4><div id="ex2Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="2"></div>
+      </div>
+
+      <div class="ex-block" data-module="w2">
+        <div class="ex-head">
+          <div><b>Latihan 3 · Skenario sensitivitas biaya ke G</b><span class="hint">Cocokkan skenario dengan total biaya termurah ke simpul G.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex3Score"></span><button class="ex-reset" data-reset="3">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Kartu skenario</h4><div data-list="3"></div></div>
+          <div class="ex-bins tri">
+            <div class="ex-dropzone" data-bin="c14"><h4>14 · Normal</h4><div data-drop-list="3" data-bin="c14"></div></div>
+            <div class="ex-dropzone" data-bin="c15"><h4>15 · Naik</h4><div data-drop-list="3" data-bin="c15"></div></div>
+            <div class="ex-dropzone" data-bin="c13"><h4>13 · Turun</h4><div data-drop-list="3" data-bin="c13"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="3"></div>
+      </div>
+
+      <div class="ex-block" data-module="w2">
+        <div class="ex-head">
+          <div><b>Latihan 4 · Kapan memakai Dijkstra, BFS, atau BST</b><span class="hint">Pilih metode paling sesuai untuk tiap kasus.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex4Score"></span><button class="ex-reset" data-reset="4">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Kartu kasus</h4><div data-list="4"></div></div>
+          <div class="ex-bins tri">
+            <div class="ex-dropzone" data-bin="dijk"><h4>⚙ Dijkstra</h4><div data-drop-list="4" data-bin="dijk"></div></div>
+            <div class="ex-dropzone" data-bin="bfs"><h4>🔵 BFS</h4><div data-drop-list="4" data-bin="bfs"></div></div>
+            <div class="ex-dropzone" data-bin="bst"><h4>🌿 BST</h4><div data-drop-list="4" data-bin="bst"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="4"></div>
+      </div>
+
+      <!-- ===== Modul W1 ===== -->
+      <div class="ex-block" data-module="w1">
+        <div class="ex-head">
+          <div><b>Latihan 5 · Ciri tiga traversal BST</b><span class="hint">Kelompokkan kartu sesuai preorder, inorder, atau postorder.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex5Score"></span><button class="ex-reset" data-reset="5">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="5"></div></div>
+          <div class="ex-bins tri">
+            <div class="ex-dropzone" data-bin="pre"><h4>Preorder</h4><div data-drop-list="5" data-bin="pre"></div></div>
+            <div class="ex-dropzone" data-bin="in"><h4>Inorder</h4><div data-drop-list="5" data-bin="in"></div></div>
+            <div class="ex-dropzone" data-bin="post"><h4>Postorder</h4><div data-drop-list="5" data-bin="post"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="5"></div>
+      </div>
+
+      <div class="ex-block" data-module="w1">
+        <div class="ex-head">
+          <div><b>Latihan 6 · Menyisipkan kode 45 ke BST</b><span class="hint">Urutkan langkah penyisipan mulai dari akar 50.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex6Score"></span><button class="ex-reset" data-reset="6">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Langkah teracak</h4><div data-list="6"></div></div>
+          <div class="ex-side"><h4>Slot urutan penyisipan</h4><div id="ex6Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="6"></div>
+      </div>
+
+      <div class="ex-block" data-module="w1">
+        <div class="ex-head">
+          <div><b>Latihan 7 · Pasangan induk–anak menurut aturan BST</b><span class="hint">Benar bila pasangan sesuai aturan kecil ke kiri, besar ke kanan.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex7Score"></span><button class="ex-reset" data-reset="7">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="7"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="benar"><h4>✓ Sesuai aturan BST</h4><div data-drop-list="7" data-bin="benar"></div></div>
+            <div class="ex-dropzone" data-bin="salah"><h4>✗ Tidak sesuai BST</h4><div data-drop-list="7" data-bin="salah"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="7"></div>
+      </div>
+
+      <div class="ex-block" data-module="w1">
+        <div class="ex-head">
+          <div><b>Latihan 8 · Data yang cocok untuk BST</b><span class="hint">Bandingkan dengan kebutuhan metode lain.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex8Score"></span><button class="ex-reset" data-reset="8">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="8"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="bst"><h4>🌿 Cocok untuk BST</h4><div data-drop-list="8" data-bin="bst"></div></div>
+            <div class="ex-dropzone" data-bin="lain"><h4>🧭 Lebih cocok metode lain</h4><div data-drop-list="8" data-bin="lain"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="8"></div>
+      </div>
+
+      <!-- ===== Modul P1 ===== -->
+      <div class="ex-block" data-module="p1">
+        <div class="ex-head">
+          <div><b>Latihan 9 · Urutan pembangkitan kunci RSA</b><span class="hint">Susun langkah dari memilih prima sampai pasangan kunci.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex9Score"></span><button class="ex-reset" data-reset="9">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Langkah teracak</h4><div data-list="9"></div></div>
+          <div class="ex-side"><h4>Slot urutan pembangkitan kunci</h4><div id="ex9Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="9"></div>
+      </div>
+
+      <div class="ex-block" data-module="p1">
+        <div class="ex-head">
+          <div><b>Latihan 10 · Konsep GCD, invers, enkripsi, dekripsi</b><span class="hint">Kelompokkan tiap pernyataan ke konsep yang tepat.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex10Score"></span><button class="ex-reset" data-reset="10">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="10"></div></div>
+          <div class="ex-bins quad">
+            <div class="ex-dropzone" data-bin="gcd"><h4>∟ GCD Euclid</h4><div data-drop-list="10" data-bin="gcd"></div></div>
+            <div class="ex-dropzone" data-bin="invers"><h4>× Invers modular</h4><div data-drop-list="10" data-bin="invers"></div></div>
+            <div class="ex-dropzone" data-bin="enkripsi"><h4>🔒 Enkripsi</h4><div data-drop-list="10" data-bin="enkripsi"></div></div>
+            <div class="ex-dropzone" data-bin="dekripsi"><h4>🔓 Dekripsi</h4><div data-drop-list="10" data-bin="dekripsi"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="10"></div>
+      </div>
+
+      <div class="ex-block" data-module="p1">
+        <div class="ex-head">
+          <div><b>Latihan 11 · Kunci publik vs kunci privat</b><span class="hint">Ingat: enkripsi memakai kunci yang dibagikan luas.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex11Score"></span><button class="ex-reset" data-reset="11">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="11"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="publik"><h4>🌐 Kunci publik (e, n)</h4><div data-drop-list="11" data-bin="publik"></div></div>
+            <div class="ex-dropzone" data-bin="privat"><h4>🔐 Kunci privat (d, n)</h4><div data-drop-list="11" data-bin="privat"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="11"></div>
+      </div>
+
+      <div class="ex-block" data-module="p1">
+        <div class="ex-head">
+          <div><b>Latihan 12 · Pernyataan RSA: benar atau perlu dikoreksi</b><span class="hint">Koreksi bila salah satu konsep kunci atau φ(n).</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex12Score"></span><button class="ex-reset" data-reset="12">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Tumpukan kartu</h4><div data-list="12"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="benar"><h4>✓ Benar</h4><div data-drop-list="12" data-bin="benar"></div></div>
+            <div class="ex-dropzone" data-bin="koreksi"><h4>✗ Perlu dikoreksi</h4><div data-drop-list="12" data-bin="koreksi"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="12"></div>
+      </div>
+
+      <div class="ex-block" data-module="w2">
+        <div class="ex-head">
+          <div><b>Latihan 13 · Urutan baris relaksasi Dijkstra (kode)</b><span class="hint">Susun baris kode yang benar di dalam cabang relaksasi tetangga.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex13Score"></span><button class="ex-reset" data-reset="13">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="13"></div></div>
+          <div class="ex-side"><h4>Slot urutan relaksasi</h4><div id="ex13Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="13"></div>
+      </div>
+
+      <div class="ex-block" data-module="w2">
+        <div class="ex-head">
+          <div><b>Latihan 14 · Baris kode sah vs keliru (Dijkstra)</b><span class="hint">Bandingkan pembanding, simpul yang diubah, dan operasi heap.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex14Score"></span><button class="ex-reset" data-reset="14">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode</h4><div data-list="14"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="sah"><h4>✓ Baris sah untuk Dijkstra</h4><div data-drop-list="14" data-bin="sah"></div></div>
+            <div class="ex-dropzone" data-bin="keliru"><h4>✗ Baris keliru</h4><div data-drop-list="14" data-bin="keliru"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="14"></div>
+      </div>
+
+      <div class="ex-block" data-module="w1">
+        <div class="ex-head">
+          <div><b>Latihan 15 · Urutan isi fungsi inorder (kode)</b><span class="hint">Kiri → kunjungan akar → kanan pada penelusuran rekursif.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex15Score"></span><button class="ex-reset" data-reset="15">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="15"></div></div>
+          <div class="ex-side"><h4>Slot urutan inorder</h4><div id="ex15Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="15"></div>
+      </div>
+
+      <div class="ex-block" data-module="w1">
+        <div class="ex-head">
+          <div><b>Latihan 16 · Baris kode sah vs keliru (sisip BST)</b><span class="hint">Perhatikan objek pembanding dan kapan simpul baru dibuat.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex16Score"></span><button class="ex-reset" data-reset="16">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode</h4><div data-list="16"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="sah"><h4>✓ Baris sah untuk sisip BST</h4><div data-drop-list="16" data-bin="sah"></div></div>
+            <div class="ex-dropzone" data-bin="keliru"><h4>✗ Baris keliru</h4><div data-drop-list="16" data-bin="keliru"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="16"></div>
+      </div>
+
+      <div class="ex-block" data-module="p1">
+        <div class="ex-head">
+          <div><b>Latihan 17 · Urutan baris pembangkitan kunci RSA (kode)</b><span class="hint">Dari modulus sampai eksponen privat d.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex17Score"></span><button class="ex-reset" data-reset="17">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="17"></div></div>
+          <div class="ex-side"><h4>Slot urutan pembangkitan kunci</h4><div id="ex17Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="17"></div>
+      </div>
+
+      <div class="ex-block" data-module="p1">
+        <div class="ex-head">
+          <div><b>Latihan 18 · Baris enkripsi vs dekripsi RSA (kode)</b><span class="hint">Eksponen publik e untuk enkripsi; eksponen privat d untuk dekripsi.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex18Score"></span><button class="ex-reset" data-reset="18">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode</h4><div data-list="18"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="enkripsi"><h4>🔒 Baris enkripsi</h4><div data-drop-list="18" data-bin="enkripsi"></div></div>
+            <div class="ex-dropzone" data-bin="dekripsi"><h4>🔓 Baris dekripsi</h4><div data-drop-list="18" data-bin="dekripsi"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="18"></div>
+      </div>
+
+      <div class="ex-block" data-module="mst">
+        <div class="ex-head">
+          <div><b>Latihan 19 · Urutan baris Prim (antrean prioritas)</b><span class="hint">Susun baris saat pohon tumbuh dari simpul akar.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex19Score"></span><button class="ex-reset" data-reset="19">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="19"></div></div>
+          <div class="ex-side"><h4>Slot urutan Prim</h4><div id="ex19Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="19"></div>
+      </div>
+
+      <div class="ex-block" data-module="mst">
+        <div class="ex-head">
+          <div><b>Latihan 20 · Baris sah vs keliru (Kruskal Union-Find)</b><span class="hint">Perhatikan pembanding komponen dan kapan sisi diterima.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex20Score"></span><button class="ex-reset" data-reset="20">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode</h4><div data-list="20"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="sah"><h4>✓ Baris sah Kruskal</h4><div data-drop-list="20" data-bin="sah"></div></div>
+            <div class="ex-dropzone" data-bin="keliru"><h4>✗ Baris keliru</h4><div data-drop-list="20" data-bin="keliru"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="20"></div>
+      </div>
+
+      <div class="ex-block" data-module="p2">
+        <div class="ex-head">
+          <div><b>Latihan 21 · Urutan perhitungan ruang kunci (kode)</b><span class="hint">Susun baris dari menentukan alfabet sampai estimasi rata-rata.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex21Score"></span><button class="ex-reset" data-reset="21">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="21"></div></div>
+          <div class="ex-side"><h4>Slot urutan perhitungan</h4><div id="ex21Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="21"></div>
+      </div>
+
+      <div class="ex-block" data-module="p2">
+        <div class="ex-head">
+          <div><b>Latihan 22 · Pernyataan benar vs keliru (kekuatan kata sandi)</b><span class="hint">Pisahkan pemahaman ruang kunci dan worst case / rata-rata.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex22Score"></span><button class="ex-reset" data-reset="22">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Kartu pernyataan</h4><div data-list="22"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="benar"><h4>✓ Benar</h4><div data-drop-list="22" data-bin="benar"></div></div>
+            <div class="ex-dropzone" data-bin="keliru"><h4>✗ Keliru</h4><div data-drop-list="22" data-bin="keliru"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="22"></div>
+      </div>
+
+      <div class="ex-block" data-module="p3">
+        <div class="ex-head">
+          <div><b>Latihan 23 · Urutan baris tabel implikasi (kode)</b><span class="hint">Susun alur iterasi seluruh kombinasi p dan q.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex23Score"></span><button class="ex-reset" data-reset="23">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="23"></div></div>
+          <div class="ex-side"><h4>Slot urutan pembuatan tabel</h4><div id="ex23Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="23"></div>
+      </div>
+
+      <div class="ex-block" data-module="p3">
+        <div class="ex-head">
+          <div><b>Latihan 24 · Pasangan rumus setara atau tidak</b><span class="hint">Uji ingatan pola kesetaraan logika proposisi.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex24Score"></span><button class="ex-reset" data-reset="24">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Kartu pasangan rumus</h4><div data-list="24"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="setara"><h4>≡ Setara</h4><div data-drop-list="24" data-bin="setara"></div></div>
+            <div class="ex-dropzone" data-bin="tidak"><h4>≠ Tidak setara</h4><div data-drop-list="24" data-bin="tidak"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="24"></div>
+      </div>
+
+      <div class="ex-block" data-module="p4">
+        <div class="ex-head">
+          <div><b>Latihan 25 · Urutan pemeriksaan sifat transitif (kode)</b><span class="hint">Susun pencarian bukti rantai (a, b)–(b, c) tanpa (a, c).</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex25Score"></span><button class="ex-reset" data-reset="25">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="25"></div></div>
+          <div class="ex-side"><h4>Slot urutan pemeriksaan</h4><div id="ex25Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="25"></div>
+      </div>
+
+      <div class="ex-block" data-module="p4">
+        <div class="ex-head">
+          <div><b>Latihan 26 · Pernyataan sifat relasi benar atau keliru</b><span class="hint">Pisahkan definisi refleksif, simetris, dan transitif.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex26Score"></span><button class="ex-reset" data-reset="26">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Kartu pernyataan</h4><div data-list="26"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="benar"><h4>✓ Benar</h4><div data-drop-list="26" data-bin="benar"></div></div>
+            <div class="ex-dropzone" data-bin="keliru"><h4>✗ Keliru</h4><div data-drop-list="26" data-bin="keliru"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="26"></div>
+      </div>
+
+      <div class="ex-block" data-module="p5">
+        <div class="ex-head">
+          <div><b>Latihan 27 · Urutan penguji induksi numerik (kode)</b><span class="hint">Susun perulangan yang membandingkan nilai rekursif dan rumus tertutup.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex27Score"></span><button class="ex-reset" data-reset="27">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="27"></div></div>
+          <div class="ex-side"><h4>Slot urutan pengujian</h4><div id="ex27Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="27"></div>
+      </div>
+
+      <div class="ex-block" data-module="p5">
+        <div class="ex-head">
+          <div><b>Latihan 28 · Ciri fungsi rekursif vs rumus tertutup</b><span class="hint">Kelompokkan kartu sesuai cara nilainya dihitung.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex28Score"></span><button class="ex-reset" data-reset="28">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Kartu konsep</h4><div data-list="28"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="rekursif"><h4>↩ Fungsi rekursif</h4><div data-drop-list="28" data-bin="rekursif"></div></div>
+            <div class="ex-dropzone" data-bin="tertutup"><h4>⊗ Rumus tertutup</h4><div data-drop-list="28" data-bin="tertutup"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="28"></div>
+      </div>
+
+      <div class="ex-block" data-module="p6">
+        <div class="ex-head">
+          <div><b>Latihan 29 · Urutan memuat dan menggambar graf JSON (kode)</b><span class="hint">Dari membuka berkas data sampai menampilkan label bobot.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex29Score"></span><button class="ex-reset" data-reset="29">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Baris kode teracak</h4><div data-list="29"></div></div>
+          <div class="ex-side"><h4>Slot alur program</h4><div id="ex29Slots"></div></div>
+        </div>
+        <div class="ex-msg" data-msg="29"></div>
+      </div>
+
+      <div class="ex-block" data-module="p6">
+        <div class="ex-head">
+          <div><b>Latihan 30 · Data graf JSON sah atau perlu dikoreksi</b><span class="hint">Periksa simpul, sisi, bobot, dan cara memuat data.</span></div>
+          <div class="ex-meta"><span class="ex-progress" id="ex30Score"></span><button class="ex-reset" data-reset="30">Ulangi</button></div>
+        </div>
+        <div class="ex-stage">
+          <div class="ex-pool"><h4>Kartu data</h4><div data-list="30"></div></div>
+          <div class="ex-bins">
+            <div class="ex-dropzone" data-bin="sah"><h4>✓ Sah / sesuai</h4><div data-drop-list="30" data-bin="sah"></div></div>
+            <div class="ex-dropzone" data-bin="keliru"><h4>✗ Perlu dikoreksi</h4><div data-drop-list="30" data-bin="keliru"></div></div>
+          </div>
+        </div>
+        <div class="ex-msg" data-msg="30"></div>
+      </div>
+    </section>
+
+    <!-- TAB PANDUAN & CHECKLIST -->
+    <section id="tab-panduan" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Panduan &amp; Checklist Pengumpulan Tugas</h2>
+          <p>Progres disimpan otomatis di browser (<code>localStorage</code>).</p>
+        </div>
+        <button id="check-reset" class="btn secondary">Reset Checklist</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Daftar Periksa Repositori</h3>
+          <div id="checklist-items" class="checklist"></div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+            <span id="progress-text">0% selesai</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Perintah Terminal Utama</h3>
+          <pre class="code-block"><code># Menjalankan seluruh unit test (W1, W2, P1)
+python -m unittest discover -s tests -v
+
+# Menjalankan masing-masing modul
+python src/pohon_biner.py
+python src/graf_gudang.py
+python src/rsa_modular.py</code></pre>
+          <h3 class="mt-1">Struktur Repositori</h3>
+          <ul class="clean-list">
+            <li><code>src/</code> — kode Python (<code>pohon_biner.py</code>, <code>graf_gudang.py</code>, <code>rsa_modular.py</code>)</li>
+            <li><code>tests/</code> — pengujian otomatis berbasis <code>unittest</code></li>
+            <li><code>data/</code> — <code>jaringan_contoh.json</code> (sintetis)</li>
+            <li><code>docs/</code> — <code>LAPORAN_TEMPLAT.md</code> &amp; file SPA</li>
+            <li><code>.github/workflows/</code> — GitHub Actions CI</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal cuplikan kode Python -->
+  <div id="code-modal" class="code-modal" hidden>
+    <div class="code-modal-backdrop" data-close-modal></div>
+    <div class="code-modal-box" role="dialog" aria-modal="true" aria-labelledby="code-modal-title">
+      <div class="code-modal-head">
+        <div>
+          <h3 id="code-modal-title">Cuplikan Python</h3>
+          <p id="code-modal-sub" class="code-modal-sub"></p>
+        </div>
+        <button class="code-modal-close" data-close-modal aria-label="Tutup cuplikan">✕</button>
+      </div>
+      <pre id="code-modal-body" class="code-modal-body"></pre>
+      <p id="code-modal-note" class="code-modal-note"></p>
+    </div>
+  </div>
+
+  <!-- Navigasi Bawah Khusus Mobile -->
+  <nav class="nav-mobile" aria-label="Navigasi mobile">
+    <button class="mnav-btn active" data-tab="beranda">Beranda</button>
+    <button class="mnav-btn" data-tab="w2">W2</button>
+    <button class="mnav-btn" data-tab="mst">MST</button>
+    <button class="mnav-btn" data-tab="w1">W1</button>
+    <button class="mnav-btn" data-tab="p1">P1</button>
+    <button class="mnav-btn" data-tab="p2">P2</button>
+    <button class="mnav-btn" data-tab="p3">P3</button>
+    <button class="mnav-btn" data-tab="p4">P4</button>
+    <button class="mnav-btn" data-tab="p5">P5</button>
+    <button class="mnav-btn" data-tab="p6">P6</button>
+    <button class="mnav-btn" data-tab="latihan">Latihan</button>
+    <button class="mnav-btn" data-tab="panduan">Panduan</button>
+  </nav>
+
+<script>
+// ======================================================
+// SPA UAS Matematika Diskrit (Hard-coded sinkron Python)
+// ======================================================
+
+// ---- Navigasi Tab ----
+const allTabBtns = document.querySelectorAll("[data-tab]");
+const allPanels = document.querySelectorAll(".tab-panel");
+
+function switchTab(tabId) {
+  // Hentikan animasi putar modul saat pindah tab agar state tidak berubah diam-diam
+  if (typeof stopDijkPlay === "function") stopDijkPlay();
+  if (typeof stopTreePlay === "function") stopTreePlay();
+  if (typeof stopMstPlay === "function") stopMstPlay();
+  allPanels.forEach((p) => p.classList.toggle("active", p.id === `tab-${tabId}`));
+  allTabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+allTabBtns.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+document.querySelectorAll("[data-goto]").forEach((el) =>
+  el.addEventListener("click", () => switchTab(el.dataset.goto))
+);
+
+// ======================================================
+// MODUL W2: GRAF & DIJKSTRA
+// ======================================================
+const NODE_POS_GUDANG = {
+  A: { x: 75, y: 180 },
+  B: { x: 210, y: 80 },
+  C: { x: 210, y: 270 },
+  D: { x: 370, y: 80 },
+  E: { x: 370, y: 210 },
+  F: { x: 430, y: 300 },
+  G: { x: 560, y: 180 },
+};
+
+const NODE_POS_KAMPUS = {
+  A: { x: 80, y: 180 },
+  B: { x: 225, y: 90 },
+  D: { x: 225, y: 275 },
+  C: { x: 380, y: 65 },
+  E: { x: 380, y: 185 },
+  F: { x: 380, y: 300 },
+  G: { x: 555, y: 230 },
+};
+
+const EDGES_GUDANG = [
+  ["A", "B", 4], ["A", "C", 2], ["B", "C", 1], ["B", "D", 5],
+  ["C", "E", 8], ["C", "F", 10], ["D", "E", 2], ["D", "G", 6],
+  ["E", "F", 2], ["F", "G", 3],
+];
+
+const EDGES_KAMPUS = [
+  ["A", "B", 7], ["A", "D", 5], ["B", "C", 8], ["B", "D", 10],
+  ["B", "E", 6], ["C", "E", 4], ["D", "E", 14], ["D", "F", 9],
+  ["E", "F", 11], ["E", "G", 12], ["F", "G", 13],
+];
+
+let currentDataset = "gudang";
+let currentScenario = "normal";
+let dijkStep = 0;
+let dijkTimer = null;
+let dijkData = null;
+
+function getActiveEdges() {
+  if (currentDataset === "kampus") return EDGES_KAMPUS;
+  let edges = EDGES_GUDANG.map((e) => [...e]);
+  if (currentScenario === "putus_bc") {
+    edges = edges.filter(([a, b]) => !(a === "B" && b === "C"));
+  } else if (currentScenario === "putus_bd") {
+    edges = edges.filter(([a, b]) => !(a === "B" && b === "D"));
+  } else if (currentScenario === "turun_fg") {
+    edges = edges.map(([a, b, w]) => (a === "F" && b === "G" ? [a, b, 1] : [a, b, w]));
+  }
+  return edges;
+}
+
+function runDijkstraSteps(nodes, edges, source) {
+  const adj = {};
+  nodes.forEach((n) => (adj[n] = []));
+  edges.forEach(([u, v, w]) => {
+    adj[u].push({ to: v, w });
+    adj[v].push({ to: u, w });
+  });
+
+  const dist = {};
+  const prev = {};
+  const visited = new Set();
+  nodes.forEach((n) => {
+    dist[n] = Infinity;
+    prev[n] = null;
+  });
+  dist[source] = 0;
+
+  const steps = [
+    { iter: 0, chosen: "-", dist: { ...dist }, prev: { ...prev }, visited: new Set() },
+  ];
+
+  let iter = 0;
+  while (visited.size < nodes.length) {
+    let u = null;
+    let minD = Infinity;
+    for (const n of nodes) {
+      if (!visited.has(n) && dist[n] < minD) {
+        minD = dist[n];
+        u = n;
+      }
+    }
+    if (u === null) break;
+    visited.add(u);
+    iter += 1;
+
+    for (const edge of adj[u]) {
+      if (!visited.has(edge.to)) {
+        const cand = dist[u] + edge.w;
+        if (cand < dist[edge.to]) {
+          dist[edge.to] = cand;
+          prev[edge.to] = u;
+        }
+      }
+    }
+
+    steps.push({
+      iter,
+      chosen: u,
+      dist: { ...dist },
+      prev: { ...prev },
+      visited: new Set(visited),
+    });
+  }
+
+  return { nodes, edges, dist, prev, steps };
+}
+
+function reconstructPath(prev, source, target) {
+  if (source === target) return [source];
+  if (!prev[target]) return [];
+  const path = [];
+  let curr = target;
+  while (curr) {
+    path.push(curr);
+    if (curr === source) break;
+    curr = prev[curr];
+  }
+  path.reverse();
+  return path[0] === source ? path : [];
+}
+
+function recomputeDijkstra() {
+  stopDijkPlay();
+  const nodes = ["A", "B", "C", "D", "E", "F", "G"];
+  const edges = getActiveEdges();
+  dijkData = runDijkstraSteps(nodes, edges, "A");
+  dijkStep = 0;
+
+  document.getElementById("sensitivity-bar").style.display =
+    currentDataset === "gudang" ? "flex" : "none";
+  document.getElementById("graf-title").textContent =
+    currentDataset === "gudang"
+      ? "Jaringan Gudang (satuan: ribu rupiah)"
+      : "Jaringan Kampus (data sintetis, satuan: 10 meter)";
+
+  renderDijkstra();
+}
+
+function renderDijkstra() {
+  const { nodes, edges, dist, prev, steps } = dijkData;
+  const snap = steps[dijkStep];
+  const posMap = currentDataset === "gudang" ? NODE_POS_GUDANG : NODE_POS_KAMPUS;
+
+  document.getElementById("dijk-step-label").textContent =
+    `Iterasi ${snap.iter} / ${steps.length - 1}` + (snap.chosen !== "-" ? ` (Pilih ${snap.chosen})` : "");
+
+  const pathG = dijkStep === steps.length - 1 ? reconstructPath(prev, "A", "G") : [];
+  const pathEdges = new Set();
+  for (let i = 0; i < pathG.length - 1; i++) {
+    pathEdges.add(`${pathG[i]}-${pathG[i + 1]}`);
+    pathEdges.add(`${pathG[i + 1]}-${pathG[i]}`);
+  }
+
+  const svg = document.getElementById("graf-svg");
+  let html = "";
+  edges.forEach(([u, v, w]) => {
+    const p1 = posMap[u], p2 = posMap[v];
+    const isPath = pathEdges.has(`${u}-${v}`);
+    const mx = (p1.x + p2.x) / 2;
+    const my = (p1.y + p2.y) / 2;
+    html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${isPath ? "#2563eb" : "#94a3b8"}" stroke-width="${isPath ? 4.5 : 2.2}" />`;
+    html += `<rect x="${mx - 12}" y="${my - 10}" width="24" height="20" rx="5" fill="#fff" stroke="${isPath ? "#2563eb" : "#cbd5e1"}" />`;
+    html += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${isPath ? "#1d4ed8" : "#334155"}">${w}</text>`;
+  });
+
+  nodes.forEach((n) => {
+    const p = posMap[n];
+    const isChosen = snap.chosen === n;
+    const isVisited = snap.visited.has(n);
+    const fill = isChosen ? "#f59e0b" : isVisited ? "#10b981" : "#ffffff";
+    const stroke = isChosen ? "#b45309" : isVisited ? "#047857" : "#475569";
+    const txtColor = isChosen || isVisited ? "#ffffff" : "#1e293b";
+    const dVal = snap.dist[n] === Infinity ? "∞" : snap.dist[n];
+
+    html += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+    html += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${txtColor}">${n}</text>`;
+    html += `<text x="${p.x}" y="${p.y - 28}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">${dVal}</text>`;
+  });
+  svg.innerHTML = html;
+
+  const summaryEl = document.getElementById("dijk-summary");
+  summaryEl.innerHTML = nodes
+    .map((t) => {
+      const p = reconstructPath(prev, "A", t);
+      const cost = dist[t] === Infinity ? "∞" : dist[t];
+      return `<div class="summary-item"><span><strong>A → ${t}</strong> (${p.join(" → ") || "Tak terjangkau"})</span><strong>${cost}</strong></div>`;
+    })
+    .join("");
+
+  const noteEl = document.getElementById("dijk-note");
+  if (currentDataset === "gudang") {
+    const notes = {
+      normal: "Rute normal termurah ke G: <strong>A → C → B → D → G</strong> (biaya 14 ribu rupiah).",
+      putus_bc: "Jalur B–C putus: rute ke G berubah menjadi <strong>A → B → D → G</strong> (biaya 15, naik +1).",
+      putus_bd: "Jalur B–D putus: rute ke D melonjak jadi 12 (lewat E) dan ke G lewat selatan <strong>A → C → F → G</strong> (biaya 15).",
+      turun_fg: "Biaya F–G turun menjadi 1: rute ke G berpindah ke jalur selatan <strong>A → C → F → G</strong> (biaya 13).",
+    };
+    noteEl.innerHTML = notes[currentScenario];
+  } else {
+    noteEl.innerHTML = "Dataset <code>data/jaringan_contoh.json</code>: rute termurah A ke G memiliki total bobot <strong>" + dist.G + "</strong> (satuan 10 meter).";
+  }
+
+  const thead = document.querySelector("#dijk-table thead");
+  const tbody = document.querySelector("#dijk-table tbody");
+  thead.innerHTML = `<tr><th class="sticky-col">Iter</th><th>Dipilih</th>${nodes.map((n) => `<th>${n}</th>`).join("")}</tr>`;
+  tbody.innerHTML = steps
+    .map((s, idx) => {
+      const activeCls = idx === dijkStep ? "row-active" : "";
+      const cells = nodes
+        .map((n) => {
+          const val = s.dist[n] === Infinity ? "∞" : s.dist[n];
+          const pr = s.prev[n] || "-";
+          const cell = `${val} (${pr})`;
+          return `<td>${s.visited.has(n) ? `[${cell}]` : cell}</td>`;
+        })
+        .join("");
+      return `<tr class="${activeCls}"><td class="sticky-col">${s.iter}</td><td>${s.chosen}</td>${cells}</tr>`;
+    })
+    .join("");
+}
+
+function stopDijkPlay() {
+  if (dijkTimer) {
+    clearInterval(dijkTimer);
+    dijkTimer = null;
+    document.getElementById("dijk-play").textContent = "▶ Putar";
+  }
+}
+
+document.querySelectorAll("[data-dataset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-dataset]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentDataset = btn.dataset.dataset;
+    recomputeDijkstra();
+  });
+});
+
+document.querySelectorAll("[data-scenario]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-scenario]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentScenario = btn.dataset.scenario;
+    recomputeDijkstra();
+  });
+});
+
+document.getElementById("dijk-reset").addEventListener("click", () => { stopDijkPlay(); dijkStep = 0; renderDijkstra(); });
+document.getElementById("dijk-prev").addEventListener("click", () => { stopDijkPlay(); dijkStep = Math.max(0, dijkStep - 1); renderDijkstra(); });
+document.getElementById("dijk-next").addEventListener("click", () => { stopDijkPlay(); dijkStep = Math.min(dijkData.steps.length - 1, dijkStep + 1); renderDijkstra(); });
+document.getElementById("dijk-play").addEventListener("click", () => {
+  if (dijkTimer) return stopDijkPlay();
+  document.getElementById("dijk-play").textContent = "⏸ Jeda";
+  dijkTimer = setInterval(() => {
+    if (dijkStep < dijkData.steps.length - 1) {
+      dijkStep += 1;
+      renderDijkstra();
+    } else {
+      stopDijkPlay();
+    }
+  }, 900);
+});
+
+// ======================================================
+// MODUL MST: KRUSKAL & PRIM (graf gudang yang sama)
+// ======================================================
+const MST_NODES = ["A", "B", "C", "D", "E", "F", "G"];
+const MST_EDGES = EDGES_GUDANG;
+
+function mstKey(u, v) { return [u, v].sort().join("-"); }
+
+function runKruskal(nodes, edges) {
+  const parent = {};
+  nodes.forEach((n) => (parent[n] = n));
+  const find = (x) => {
+    while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+    return x;
+  };
+  const sorted = edges.map((e) => [...e]).sort((a, b) => a[2] - b[2] || a[0].localeCompare(b[0]));
+  const accepted = new Set();
+  const rejected = new Set();
+  const steps = [{ step: 0, edge: null, decision: "-", total: 0, accepted: new Set(), rejected: new Set() }];
+  let total = 0;
+  sorted.forEach(([u, v, w], idx) => {
+    let decision;
+    if (find(u) !== find(v)) {
+      parent[find(u)] = find(v);
+      accepted.add(mstKey(u, v));
+      total += w;
+      decision = "terima";
+    } else {
+      rejected.add(mstKey(u, v));
+      decision = "tolak (siklus)";
+    }
+    steps.push({ step: idx + 1, edge: [u, v, w], decision, total, accepted: new Set(accepted), rejected: new Set(rejected) });
+  });
+  return { steps, total, accepted };
+}
+
+function runPrim(nodes, edges, root) {
+  const adj = {};
+  nodes.forEach((n) => (adj[n] = []));
+  edges.forEach(([u, v, w]) => { adj[u].push([v, w]); adj[v].push([u, w]); });
+  const tree = new Set([root]);
+  const accepted = new Set();
+  const steps = [{ step: 0, edge: null, decision: "-", total: 0, accepted: new Set(), tree: new Set(tree), frontier: new Set() }];
+  let total = 0;
+  while (tree.size < nodes.length) {
+    let best = null;
+    for (const u of tree) for (const [v, w] of adj[u]) if (!tree.has(v) && (!best || w < best.w)) best = { u, v, w };
+    if (!best) break;
+    tree.add(best.v);
+    accepted.add(mstKey(best.u, best.v));
+    total += best.w;
+    const frontier = new Set();
+    for (const u of tree) for (const [v, w] of adj[u]) if (!tree.has(v)) frontier.add(mstKey(u, v));
+    steps.push({ step: steps.length, edge: [best.u, best.v, best.w], decision: "terima", total, accepted: new Set(accepted), tree: new Set(tree), frontier });
+  }
+  return { steps, total, accepted };
+}
+
+let mstMode = "kruskal";
+let mstStep = 0;
+let mstTimer = null;
+let mstData = null;
+
+function recomputeMst() {
+  stopMstPlay();
+  mstData = mstMode === "kruskal" ? runKruskal(MST_NODES, MST_EDGES) : runPrim(MST_NODES, MST_EDGES, "A");
+  mstStep = 0;
+  renderMst();
+}
+
+function renderMst() {
+  const snap = mstData.steps[mstStep];
+  const pos = NODE_POS_GUDANG;
+  const modeLabel = mstMode === "kruskal" ? "Kruskal" : "Prim";
+  document.getElementById("mst-step-label").textContent =
+    `${modeLabel} · Langkah ${snap.step} / ${mstData.steps.length - 1}` + (snap.decision !== "-" ? ` (${snap.decision})` : "");
+  document.getElementById("mst-title").textContent = `Graf gudang · ${modeLabel}`;
+  document.getElementById("mst-table-title").textContent = `Tabel Iterasi ${modeLabel}`;
+
+  const svg = document.getElementById("mst-svg");
+  let html = "";
+  MST_EDGES.forEach(([u, v, w]) => {
+    const k = mstKey(u, v);
+    const p1 = pos[u], p2 = pos[v];
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    let stroke = "#94a3b8", width = 2.2, dash = "";
+    if (snap.accepted.has(k)) { stroke = "#10b981"; width = 4.5; }
+    else if (mstMode === "kruskal" && snap.rejected && snap.rejected.has(k)) { stroke = "#ef4444"; dash = ' class="mst-dash"'; }
+    else if (mstMode === "prim" && snap.frontier && snap.frontier.has(k)) { stroke = "#f59e0b"; width = 3; }
+    html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="${width}"${dash} />`;
+    html += `<rect x="${mx - 12}" y="${my - 10}" width="24" height="20" rx="5" fill="#fff" stroke="${stroke === "#10b981" ? "#047857" : "#cbd5e1"}" />`;
+    html += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${w}</text>`;
+  });
+  MST_NODES.forEach((n) => {
+    const inTree = mstMode === "prim"
+      ? snap.tree.has(n)
+      : [...snap.accepted].some((k) => k.split("-").includes(n));
+    const p = pos[n];
+    const fill = inTree ? "#10b981" : "#ffffff";
+    const stroke = inTree ? "#047857" : "#475569";
+    const txt = inTree ? "#ffffff" : "#1e293b";
+    html += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />`;
+    html += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${txt}">${n}</text>`;
+  });
+  svg.innerHTML = html;
+
+  const sides = [...snap.accepted].map((k) => k.split("-").join(" – "));
+  document.getElementById("mst-summary").innerHTML =
+    `<div class="summary-item"><span><strong>Sisi diterima</strong></span><strong>${snap.accepted.size} / 6</strong></div>` +
+    `<div class="summary-item"><span><strong>Total bobot MST</strong></span><strong>${snap.total}</strong></div>` +
+    sides.map((s) => `<div class="summary-item"><span>${s}</span><strong>✓</strong></div>`).join("");
+
+  document.getElementById("mst-note").innerHTML = mstMode === "kruskal"
+    ? "Kruskal mengurutkan sisi dari bobot terkecil; sisi yang akan membentuk siklus (merah putus-putus) ditolak sebelum dipakai."
+    : "Prim menumbuhkan pohon dari A; sisi amber adalah kandidat yang dievaluasi, sisi hijau sudah masuk MST.";
+
+  const tbody = document.querySelector("#mst-table tbody");
+  tbody.innerHTML = mstData.steps.map((s, idx) => {
+    const active = idx === mstStep ? "row-active" : "";
+    const edge = s.edge ? `${s.edge[0]}–${s.edge[1]}` : "-";
+    const w = s.edge ? s.edge[2] : "-";
+    return `<tr class="${active}"><td>${s.step}</td><td>${edge}</td><td>${w}</td><td>${s.decision}</td><td>${s.total}</td></tr>`;
+  }).join("");
+}
+
+function stopMstPlay() {
+  if (mstTimer) {
+    clearInterval(mstTimer);
+    mstTimer = null;
+    document.getElementById("mst-play").textContent = "▶ Putar";
+  }
+}
+
+document.querySelectorAll("[data-mst-mode]").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-mst-mode]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    mstMode = btn.dataset.mstMode;
+    recomputeMst();
+  })
+);
+document.getElementById("mst-reset").addEventListener("click", () => { stopMstPlay(); mstStep = 0; renderMst(); });
+document.getElementById("mst-prev").addEventListener("click", () => { stopMstPlay(); mstStep = Math.max(0, mstStep - 1); renderMst(); });
+document.getElementById("mst-next").addEventListener("click", () => { stopMstPlay(); mstStep = Math.min(mstData.steps.length - 1, mstStep + 1); renderMst(); });
+document.getElementById("mst-play").addEventListener("click", () => {
+  if (mstTimer) return stopMstPlay();
+  document.getElementById("mst-play").textContent = "⏸ Jeda";
+  mstTimer = setInterval(() => {
+    if (mstStep < mstData.steps.length - 1) { mstStep += 1; renderMst(); }
+    else stopMstPlay();
+  }, 900);
+});
+
+// ======================================================
+// MODUL W1: POHON BINER GUDANG (11 SIMPUL)
+// ======================================================
+const TREE_DATA = [
+  { kode: 50, label: "Gudang Induk" },
+  { kode: 25, label: "Barang Kering" },
+  { kode: 75, label: "Barang Dingin" },
+  { kode: 12, label: "Beras dan Biji" },
+  { kode: 35, label: "Kemasan Kaleng" },
+  { kode: 60, label: "Produk Susu" },
+  { kode: 88, label: "Daging Beku" },
+  { kode: 8, label: "Karung Beras" },
+  { kode: 30, label: "Sarden Kaleng" },
+  { kode: 68, label: "Keju Olahan" },
+  { kode: 95, label: "Ikan Beku" },
+];
+
+function buildBST(items) {
+  let root = null;
+  const insert = (node, item) => {
+    if (!node) return { ...item, left: null, right: null };
+    if (item.kode < node.kode) node.left = insert(node.left, item);
+    else if (item.kode > node.kode) node.right = insert(node.right, item);
+    else node.label = item.label;
+    return node;
+  };
+  items.forEach((it) => (root = insert(root, it)));
+  return root;
+}
+
+const bstRoot = buildBST(TREE_DATA);
+const TREE_COORDS = {
+  50: { x: 380, y: 45 },
+  25: { x: 200, y: 125 },
+  75: { x: 560, y: 125 },
+  12: { x: 110, y: 210 },
+  35: { x: 290, y: 210 },
+  60: { x: 470, y: 210 },
+  88: { x: 650, y: 210 },
+  8: { x: 65, y: 300 },
+  30: { x: 245, y: 300 },
+  68: { x: 515, y: 300 },
+  95: { x: 700, y: 300 },
+};
+
+function getTraversal(root, mode) {
+  const res = [];
+  const walk = (n) => {
+    if (!n) return;
+    if (mode === "preorder") res.push({ kode: n.kode, label: n.label });
+    walk(n.left);
+    if (mode === "inorder") res.push({ kode: n.kode, label: n.label });
+    walk(n.right);
+    if (mode === "postorder") res.push({ kode: n.kode, label: n.label });
+  };
+  walk(root);
+  return res;
+}
+
+let treeMode = "preorder";
+let treeOrder = getTraversal(bstRoot, treeMode);
+let treeStep = 0;
+let treeTimer = null;
+
+function renderTree() {
+  const titles = {
+    preorder: "Preorder (Akar → Kiri → Kanan)",
+    inorder: "Inorder (Kiri → Akar → Kanan)",
+    postorder: "Postorder (Kiri → Kanan → Akar)",
+  };
+  document.getElementById("tree-mode-title").textContent = titles[treeMode];
+  document.getElementById("tree-step-label").textContent = `Langkah ${treeStep} / ${treeOrder.length}`;
+
+  const visitedCodes = new Set(treeOrder.slice(0, treeStep).map((x) => x.kode));
+  const currentCode = treeStep > 0 ? treeOrder[treeStep - 1].kode : null;
+
+  let lines = "";
+  let nodes = "";
+  const draw = (n) => {
+    if (!n) return;
+    const p = TREE_COORDS[n.kode];
+    if (n.left) {
+      const c = TREE_COORDS[n.left.kode];
+      lines += `<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" stroke="#94a3b8" stroke-width="2" />`;
+    }
+    if (n.right) {
+      const c = TREE_COORDS[n.right.kode];
+      lines += `<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" stroke="#94a3b8" stroke-width="2" />`;
+    }
+    draw(n.left);
+    draw(n.right);
+
+    const isCurr = n.kode === currentCode;
+    const isVis = visitedCodes.has(n.kode);
+    const fill = isCurr ? "#f59e0b" : isVis ? "#10b981" : "#ffffff";
+    const stroke = isCurr ? "#b45309" : isVis ? "#047857" : "#475569";
+    const txt = isCurr || isVis ? "#ffffff" : "#1e293b";
+
+    nodes += `<circle cx="${p.x}" cy="${p.y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />`;
+    nodes += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${txt}">${n.kode}</text>`;
+    nodes += `<text x="${p.x}" y="${p.y + 32}" text-anchor="middle" font-size="9.5" fill="#475569">${n.label}</text>`;
+  };
+  draw(bstRoot);
+  document.getElementById("tree-svg").innerHTML = lines + nodes;
+
+  const outEl = document.getElementById("tree-output");
+  outEl.innerHTML =
+    treeStep === 0
+      ? `<span class="small-muted">Tekan <strong>Putar</strong> atau <strong>Next ▶</strong> untuk melihat urutan kunjungan simpul.</span>`
+      : treeOrder
+          .slice(0, treeStep)
+          .map((item, idx) => `<span class="seq-item ${idx === treeStep - 1 ? "current" : ""}">${item.kode}: ${item.label}</span>`)
+          .join("");
+}
+
+function stopTreePlay() {
+  if (treeTimer) {
+    clearInterval(treeTimer);
+    treeTimer = null;
+    document.getElementById("tree-play").textContent = "▶ Putar";
+  }
+}
+
+document.querySelectorAll("[data-trav]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    stopTreePlay();
+    document.querySelectorAll("[data-trav]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    treeMode = btn.dataset.trav;
+    treeOrder = getTraversal(bstRoot, treeMode);
+    treeStep = 0;
+    renderTree();
+  });
+});
+
+document.getElementById("tree-reset").addEventListener("click", () => { stopTreePlay(); treeStep = 0; renderTree(); });
+document.getElementById("tree-prev").addEventListener("click", () => { stopTreePlay(); treeStep = Math.max(0, treeStep - 1); renderTree(); });
+document.getElementById("tree-next").addEventListener("click", () => { stopTreePlay(); treeStep = Math.min(treeOrder.length, treeStep + 1); renderTree(); });
+document.getElementById("tree-play").addEventListener("click", () => {
+  if (treeTimer) return stopTreePlay();
+  document.getElementById("tree-play").textContent = "⏸ Jeda";
+  treeTimer = setInterval(() => {
+    if (treeStep < treeOrder.length) {
+      treeStep += 1;
+      renderTree();
+    } else {
+      stopTreePlay();
+    }
+  }, 650);
+});
+
+// ======================================================
+// MODUL P1: RSA & ARITMETIKA MODULAR
+// ======================================================
+function modPow(base, exp, mod) {
+  let result = 1n;
+  let b = BigInt(base) % BigInt(mod);
+  let e = BigInt(exp);
+  const m = BigInt(mod);
+  while (e > 0n) {
+    if (e % 2n === 1n) result = (result * b) % m;
+    e >>= 1n;
+    b = (b * b) % m;
+  }
+  return Number(result);
+}
+
+function renderGcdTrace(a, b) {
+  const steps = [];
+  let x = a, y = b;
+  while (y !== 0) {
+    steps.push(`${x} = ${Math.floor(x / y)} × ${y} + ${x % y}`);
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  document.getElementById("rsa-gcd-val").textContent = x;
+  document.getElementById("rsa-gcd-steps").innerHTML = steps.map((s) => `<div>${s}</div>`).join("");
+}
+
+let rsaActiveIndex = -1;
+let rsaRunCounter = 0;
+
+function runRsaDemo(highlightStep = false) {
+  const msg = "GUDANG-A1";
+  const e = 17, d = 2753, n = 3233;
+  const tbody = document.querySelector("#rsa-table tbody");
+  if (!tbody) return;
+
+  const chars = [...msg];
+  if (highlightStep) {
+    rsaRunCounter += 1;
+    rsaActiveIndex = (rsaActiveIndex + 1) % chars.length;
+  }
+
+  const cipherArr = [];
+  let decoded = "";
+
+  tbody.innerHTML = chars
+    .map((ch, idx) => {
+      const m = ch.charCodeAt(0);
+      const c = modPow(m, e, n);
+      const dec = modPow(c, d, n);
+      const chOut = String.fromCharCode(dec);
+      cipherArr.push(c);
+      decoded += chOut;
+
+      const isCurrent = highlightStep && idx === rsaActiveIndex;
+      const rowStyle = isCurrent ? ' style="background:#fef3c7;"' : "";
+
+      return `<tr${rowStyle}>
+        <td><strong>${ch}</strong></td>
+        <td>${m}</td>
+        <td>${c}</td>
+        <td>${dec}</td>
+        <td><strong>${chOut}</strong></td>
+      </tr>`;
+    })
+    .join("");
+
+  const statusNote = highlightStep
+    ? `Klik ke-${rsaRunCounter}: menyorot karakter ke-${rsaActiveIndex + 1} dari ${chars.length} (<strong>${chars[rsaActiveIndex]}</strong>).<br/>`
+    : "";
+
+  const finalEl = document.getElementById("rsa-final");
+  if (finalEl) {
+    finalEl.innerHTML =
+      `${statusNote}Ciphertext penuh: <code>[${cipherArr.join(", ")}]</code><br/>Hasil dekripsi penuh: <strong>${decoded}</strong> (cocok 100% dengan pesan awal).`;
+  }
+}
+
+const rsaBtn = document.getElementById("rsa-run-btn");
+if (rsaBtn) {
+  rsaBtn.addEventListener("click", () => runRsaDemo(true));
+}
+
+// ======================================================
+// PANDUAN & CHECKLIST (localStorage)
+// ======================================================
+const CHECK_ITEMS = [
+  "Lengkapi identitas penulis, NIM, dan dosen di README.md",
+  "Isi METADATA.md dan PERNYATAAN.md (penggunaan AI)",
+  "Jalankan python -m unittest discover -s tests -v (semua lulus)",
+  "Tempelkan keluaran penuh pohon_biner.py & rsa_modular.py ke README.md",
+  "Lengkapi laporan di docs/LAPORAN_TEMPLAT.md dan ekspor ke PDF",
+  "Aktifkan GitHub Actions & pastikan workflow hijau",
+  "Aktifkan GitHub Pages untuk menayangkan SPA ini",
+];
+
+const STORAGE_KEY = "uas_matdis_checklist_v1";
+
+function loadChecklistState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function renderChecklist() {
+  const state = loadChecklistState();
+  const wrap = document.getElementById("checklist-items");
+  wrap.innerHTML = CHECK_ITEMS.map((text, i) => {
+    const checked = state[i] ? "checked" : "";
+    return `<label class="check-row"><input type="checkbox" data-check="${i}" ${checked} /><span>${text}</span></label>`;
+  }).join("");
+
+  const doneCount = CHECK_ITEMS.filter((_, i) => state[i]).length;
+  const pct = Math.round((doneCount / CHECK_ITEMS.length) * 100);
+  document.getElementById("progress-fill").style.width = `${pct}%`;
+  document.getElementById("progress-text").textContent = `${doneCount}/${CHECK_ITEMS.length} (${pct}%)`;
+
+  wrap.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      const next = loadChecklistState();
+      next[cb.dataset.check] = cb.checked;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      renderChecklist();
+    });
+  });
+}
+
+document.getElementById("check-reset").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  renderChecklist();
+});
+
+// ======================================================
+// LATIHAN INTERAKTIF — kartu→bin & slot urutan
+// ======================================================
+const EXBIN = {
+  1: { total: 6, cards: [
+    { id: "d1", bin: "dijk", text: "Meminimalkan total bobot ruas dari satu simpul asal", reason: "Dijkstra mencari jarak terpendek pada graf berbobot." },
+    { id: "d2", bin: "dijk", text: "Memilih simpul belum final berjarak terkecil lalu me-relaksasi sisi keluar", reason: "Itu inti iterasi Dijkstra: pilih minimum, relaksasi tetangga." },
+    { id: "d3", bin: "dijk", text: "Membuat tabel iterasi berisi jarak dist dan simpul pendahulu prev", reason: "Tabel iterasi W2 mencatat dist dan prev tiap simpul." },
+    { id: "d4", bin: "dijk", text: "Mempertimbangkan biaya (ribu rupiah / 10 meter) pada tiap sisi", reason: "Bobot ruas adalah bahan utama perhitungan Dijkstra." },
+    { id: "b1", bin: "bfs", text: "Menelusuri level demi level tanpa menghitung bobot ruas", reason: "BFS mengikuti kedalaman, bukan biaya per ruas." },
+    { id: "b2", bin: "bfs", text: "Mengelompokkan simpul berdasarkan hop-1 dan hop-2 dari asal", reason: "Lapisan BFS menyatakan jumlah lompatan dari simpul asal." }
+  ]},
+  3: { total: 4, cards: [
+    { id: "n1", bin: "c14", text: "Normal: rute ke G tetap A → C → B → D → G", reason: "Biaya 2 + 1 + 5 + 6 = 14 ribu rupiah." },
+    { id: "n2", bin: "c15", text: "Putus B–C: rute ke G lewat A → B → D → G", reason: "Tanpa sisi B–C, biaya menjadi 4 + 5 + 6 = 15." },
+    { id: "n3", bin: "c15", text: "Putus B–D: rute ke G bergeser ke selatan A → C → F → G", reason: "Sisi B–D hilang; biaya ke G menjadi 2 + 10 + 3 = 15." },
+    { id: "n4", bin: "c13", text: "F–G = 1: jalur selatan A → C → F → G menjadi termurah", reason: "Biaya turun menjadi 2 + 10 + 1 = 13." }
+  ]},
+  4: { total: 6, cards: [
+    { id: "p1", bin: "dijk", text: "Peta gudang berbobot; menentukan biaya kirim terendah A ke G", reason: "Graf berbobot dengan tujuan biaya minimum = Dijkstra." },
+    { id: "p2", bin: "bst", text: "Mencari kode barang 68 pada hierarki pohon kategori rak", reason: "Pencarian berdasar kunci numerik pada BST." },
+    { id: "p3", bin: "bfs", text: "Mengetahui tetangga langsung (hop-1) simpul gerbang kampus", reason: "Pengelompokan per lompatan tanpa bobot = BFS." },
+    { id: "p4", bin: "dijk", text: "Menguji sensitivitas saat bobot sisi F–G diubah", reason: "Perubahan bobot diuji ulang dengan Dijkstra." },
+    { id: "p5", bin: "bfs", text: "Mengelompokkan simpul kampus per lapisan tanpa bobot", reason: "Lapisan hop adalah keluaran BFS." },
+    { id: "p6", bin: "bst", text: "Menyisipkan kode rak baru: kecil ke kiri, besar ke kanan", reason: "Aturan penyisipan khas BST." }
+  ]},
+  5: { total: 6, cards: [
+    { id: "t1", bin: "pre", text: "Akar → Kiri → Kanan", reason: "Urutan kunjungan preorder." },
+    { id: "t2", bin: "in", text: "Kiri → Akar → Kanan", reason: "Urutan kunjungan inorder." },
+    { id: "t3", bin: "post", text: "Kiri → Kanan → Akar", reason: "Urutan kunjungan postorder." },
+    { id: "t4", bin: "in", text: "Hasil kunjungan berupa urutan terurut menaik", reason: "Inorder pada BST menghasilkan kunci terurut." },
+    { id: "t5", bin: "pre", text: "Akar dikunjungi paling pertama", reason: "Preorder mengunjungi akar sebelum anaknya." },
+    { id: "t6", bin: "post", text: "Akar dikunjungi paling terakhir", reason: "Postorder mengunjungi akar setelah kedua anak." }
+  ]},
+  7: { total: 6, cards: [
+    { id: "v1", bin: "benar", text: "25 memiliki anak kanan 35 (35 > 25)", reason: "Lebih besar dari induk → anak kanan, sesuai aturan BST." },
+    { id: "v2", bin: "benar", text: "75 memiliki anak kiri 60 (60 < 75)", reason: "Lebih kecil dari induk → anak kiri." },
+    { id: "v3", bin: "salah", text: "50 langsung memiliki anak kiri 12", reason: "12 berada di bawah 25; anak kiri langsung 50 adalah 25." },
+    { id: "v4", bin: "benar", text: "35 memiliki anak kiri 30 (30 < 35)", reason: "Lebih kecil dari induk → anak kiri." },
+    { id: "v5", bin: "salah", text: "88 memiliki anak kiri 95", reason: "95 > 88 sehingga seharusnya menjadi anak kanan 88." },
+    { id: "v6", bin: "benar", text: "60 memiliki anak kanan 68 (68 > 60)", reason: "Lebih besar dari induk → anak kanan." }
+  ]},
+  8: { total: 6, cards: [
+    { id: "q1", bin: "bst", text: "Daftar kode rak bernilai numerik yang sering dicari dan disisipkan", reason: "Lookup dan sisip cepat berdasar kunci = BST." },
+    { id: "q2", bin: "lain", text: "Jaringan gudang dengan biaya per ruas; cari total terendah", reason: "Itu tugas Dijkstra pada graf berbobot, bukan BST." },
+    { id: "q3", bin: "bst", text: "Hierarki kategori barang yang diakses menurut kunci kode", reason: "Struktur pohon pencarian atas kunci kategori = BST." },
+    { id: "q4", bin: "lain", text: "Menghitung lintasan terpendek A ke G pada graf berbobot", reason: "Pemecahannya Dijkstra; BST tidak menyimpan bobot ruas." },
+    { id: "q5", bin: "lain", text: "Menghitung tetangga tingkat-1 dan tingkat-2 suatu simpul", reason: "Pengelompokan hop adalah tugas BFS." },
+    { id: "q6", bin: "bst", text: "Inorder menghasilkan daftar kode terurut untuk pemeriksaan cepat", reason: "Sifat urut inorder menjadi keunggulan BST." }
+  ]},
+  10: { total: 6, cards: [
+    { id: "g1", bin: "gcd", text: "Pembagian berulang: 252 = 2×105 + 42, lalu 105 = 2×42 + 21", reason: "Deret bagi-quotient-sisa pada algoritma Euclid." },
+    { id: "g2", bin: "gcd", text: "Pembagi terakhir dengan sisa 0 menghasilkan nilai 21", reason: "21 adalah FPB(252, 105)." },
+    { id: "g3", bin: "invers", text: "Mencari bilangan yang memenuhi (7 × 15) mod 26 = 1", reason: "Kunci invers modular 7 mod 26 = 15." },
+    { id: "g4", bin: "invers", text: "Nilai 15 sebagai balikan 7 pada modulo 26", reason: "Invers modular mengembalikan elemen ke-1 pada perkalian mod." },
+    { id: "g5", bin: "enkripsi", text: "Menghitung c = m^17 mod 3233 untuk tiap karakter", reason: "Kunci publik e dipakai pada proses enkripsi." },
+    { id: "g6", bin: "dekripsi", text: "Mengembalikan pesan lewat m = c^2753 mod 3233", reason: "Kunci privat d dipakai pada proses dekripsi." }
+  ]},
+  11: { total: 6, cards: [
+    { id: "k1", bin: "publik", text: "(e, n) = (17, 3233)", reason: "Pasangan kunci publik dibagikan luas." },
+    { id: "k2", bin: "privat", text: "(d, n) = (2753, 3233)", reason: "Pasangan kunci privat dijaga rahasia." },
+    { id: "k3", bin: "publik", text: "Diberikan kepada pengirim agar pesan dapat dienkripsi", reason: "Pengirim memakai kunci publik penerima." },
+    { id: "k4", bin: "privat", text: "Disimpan rahasia hanya oleh pemilik pesan", reason: "Kunci privat tidak boleh diketahui pihak lain." },
+    { id: "k5", bin: "publik", text: "Dipakai pada enkripsi c = m^17 mod 3233", reason: "Eksponen e = 17 adalah bagian kunci publik." },
+    { id: "k6", bin: "privat", text: "Dipakai pada dekripsi m = c^2753 mod 3233", reason: "Eksponen d = 2753 adalah bagian kunci privat." }
+  ]},
+  12: { total: 6, cards: [
+    { id: "r1", bin: "benar", text: "Prima kecil tanpa padding acak hanya untuk pembelajaran", reason: "RSA mainan ini bukan untuk keamanan nyata." },
+    { id: "r2", bin: "koreksi", text: "Dekripsi pesan memakai kunci publik (e, n)", reason: "Dekripsi memakai kunci privat (d, n); kunci publik hanya untuk enkripsi." },
+    { id: "r3", bin: "benar", text: "n = p × q = 61 × 53 = 3233", reason: "Modulus RSA hasil perkalian dua prima." },
+    { id: "r4", bin: "koreksi", text: "φ(n) dihitung dengan mengalikan p × q", reason: "φ(n) = (p−1)(q−1) = 60 × 52 = 3120, bukan p × q." },
+    { id: "r5", bin: "benar", text: "Hasil dekripsi seluruh karakter kembali menjadi GUDANG-A1", reason: "Siklus enkripsi–dekripsi pada halaman pulang-balik cocok." },
+    { id: "r6", bin: "benar", text: "Kunci publik (e, n) boleh diketahui oleh siapa saja", reason: "Sifat publik: boleh dibagikan tanpa membahayakan sistem." }
+  ]},
+  14: { total: 6, cards: [
+    { id: "c14a", bin: "sah", code: true, text: "if calon_biaya < jarak[v]:", reason: "Pembanding relaksasi: ganti jarak hanya bila kandidat lebih kecil." },
+    { id: "c14b", bin: "sah", code: true, text: "heapq.heappush(antrean, (calon_biaya, v))", reason: "Kandidat dimasukkan ke antrean prioritas." },
+    { id: "c14c", bin: "sah", code: true, text: "if u in dikunjungi:\n    continue", reason: "Entri basi (jarak lama) pada heap dilewati." },
+    { id: "c14d", bin: "keliru", code: true, text: "if calon_biaya > jarak[v]:", reason: "Harus `<`; relaksasi memilih biaya lebih murah, bukan lebih mahal." },
+    { id: "c14e", bin: "keliru", code: true, text: "jarak[u] = calon_biaya", reason: "Yang diperbarui adalah jarak tetangga `v`, bukan simpul `u` yang sedang dipilih." },
+    { id: "c14f", bin: "keliru", code: true, text: "heapq.heappop(antrean, (calon_biaya, v))", reason: "Memasukkan kandidat memakai `heappush`; `heappop` terjadi di awal iterasi." }
+  ]},
+  16: { total: 6, cards: [
+    { id: "c16a", bin: "sah", code: true, text: "if kode < sekarang.kode:", reason: "Kode lebih kecil dibandingkan simpul berjalan → cabang kiri." },
+    { id: "c16b", bin: "sah", code: true, text: "sekarang = sekarang.kiri", reason: "Lanjut menelusuri anak kiri." },
+    { id: "c16c", bin: "sah", code: true, text: "elif kode > sekarang.kode:", reason: "Kode lebih besar → cabang kanan." },
+    { id: "c16d", bin: "sah", code: true, text: "sekarang.label = label", reason: "Kode sama → perbarui label, tidak membuat simpul baru." },
+    { id: "c16e", bin: "keliru", code: true, text: "if kode < sekarang.kanan:", reason: "Bandingkan dengan `sekarang.kode`, bukan dengan anak kanannya." },
+    { id: "c16f", bin: "keliru", code: true, text: "return SimpulGudang(kode, label)", reason: "Simpul baru dibuat hanya ketika cabang tujuan kosong, bukan di tengah penelusuran." }
+  ]},
+  18: { total: 6, cards: [
+    { id: "c18a", bin: "enkripsi", code: true, text: "cipher.append(pow(nilai_kode, e, n))", reason: "Eksponen publik e dipakai pada enkripsi." },
+    { id: "c18b", bin: "enkripsi", code: true, text: "nilai_kode = ord(karakter)", reason: "Karakter dikode ke ASCII sebelum dipangkatkan." },
+    { id: "c18c", bin: "enkripsi", code: true, text: "if nilai_kode >= n:\n    raise ValueError(\"Kode melebihi modulus n\")", reason: "Proteksi yang dilakukan sebelum enkripsi tiap karakter." },
+    { id: "c18d", bin: "dekripsi", code: true, text: "nilai_kode = pow(angka, d, n)", reason: "Eksponen privat d dipakai pada dekripsi." },
+    { id: "c18e", bin: "dekripsi", code: true, text: "hasil.append(chr(nilai_kode))", reason: "Angka dekripsi dikembalikan menjadi karakter." },
+    { id: "c18f", bin: "dekripsi", code: true, text: "return \"\".join(hasil)", reason: "Karakter dekripsi digabung menjadi pesan utuh." }
+  ]},
+  20: { total: 6, cards: [
+    { id: "c20a", bin: "sah", code: true, text: "sisi_terurut = sorted(sisi, key=lambda e: e[2])", reason: "Kruskal memproses sisi dari bobot terkecil ke terbesar." },
+    { id: "c20b", bin: "sah", code: true, text: "if cari(u) != cari(v):", reason: "Terima bila u dan v berada di komponen berbeda (tidak membentuk siklus)." },
+    { id: "c20c", bin: "sah", code: true, text: "parent[cari(u)] = cari(v)", reason: "Gabungkan dua komponen pada struktur Union-Find." },
+    { id: "c20d", bin: "keliru", code: true, text: "if cari(u) == cari(v):\n    diterima.append((u, v, bobot))", reason: "Akar sama berarti sudah tersambung; menambahkan sisi akan membentuk siklus." },
+    { id: "c20e", bin: "keliru", code: true, text: "diterima.append((u, v, bobot))", reason: "Sisi hanya diterima setelah pemeriksaan komponen, bukan begitu sisi dibaca." },
+    { id: "c20f", bin: "keliru", code: true, text: "sisi_terurut = sorted(sisi, key=lambda e: -e[2])", reason: "Kruskal naik bobot (ascending); urutan turun akan memulai dari sisi terberat." }
+  ]},
+  22: { total: 6, cards: [
+    { id: "c22a", bin: "benar", text: "Menambah satu karakter melipatgandakan ruang kunci sebesar ukuran alfabet", reason: "Satu posisi tambahan dikalikan A (kaidah perkalian)." },
+    { id: "c22b", bin: "benar", text: "Alfabet berisi simbol selain huruf dan angka membuat ruang lebih besar", reason: "Semakin banyak pilihan per karakter, semakin besar A." },
+    { id: "c22c", bin: "benar", text: "Rumus ruang kunci: A^L (A ukuran alfabet, L panjang)", reason: "Setiap posisi memiliki A pilihan dan posisi saling bebas." },
+    { id: "c22d", bin: "keliru", text: "Kata sandi 8 huruf kecil selalu lebih kuat daripada 6 karakter alfanumerik", reason: "Kekuatan = A^L; panjang saja tidak cukup tanpa melihat alfabet." },
+    { id: "c22e", bin: "keliru", text: "Estimasi worst case memeriksa separuh ruang kunci", reason: "Worst case = seluruh ruang; separuh itu kasus rata-rata." },
+    { id: "c22f", bin: "keliru", text: "Kecepatan tebak lebih rendah membuat estimasi waktu menjadi lebih singkat", reason: "Semakin lambat tebakan, semakin lama waktu yang dibutuhkan." }
+  ]},
+  24: { total: 6, cards: [
+    { id: "c24a", bin: "setara", text: "¬(p ∧ q) ≡ ¬p ∨ ¬q", reason: "Hukum De Morgan pertama: negasi atas konjungsi menjadi disjungsi negasi." },
+    { id: "c24b", bin: "setara", text: "p → q ≡ ¬p ∨ q", reason: "Definisi material implikasi." },
+    { id: "c24c", bin: "setara", text: "p → q ≡ ¬q → ¬p", reason: "Kontraposisi selalu setara dengan implikasi asal." },
+    { id: "c24d", bin: "tidak", text: "p ∧ q ≡ p ∨ q", reason: "Pada baris satu benar dan satu salah, keduanya berbeda." },
+    { id: "c24e", bin: "tidak", text: "¬p ≡ p → q", reason: "Tabel kebenaran kedua rumus tidak identik pada semua baris." },
+    { id: "c24f", bin: "tidak", text: "p ↔ q ≡ p ⊕ q", reason: "Biconditional benar saat sama; XOR benar saat berbeda — keduanya saling meniadakan." }
+  ]},
+  26: { total: 6, cards: [
+    { id: "c26a", bin: "benar", text: "R = {(1,1), (2,2), (3,3)} bersifat refleksif", reason: "Seluruh diagonal (x, x) terpenuhi." },
+    { id: "c26b", bin: "benar", text: "Bila (a, b) ada maka (b, a) juga harus ada pada relasi simetris", reason: "Definisi simetri menukar dua simpul pada pasangan." },
+    { id: "c26c", bin: "benar", text: "Transitif: (a, b) dan (b, c) wajib disertai (a, c)", reason: "Rantai dua langkah harus tertutup oleh pasangan langsung." },
+    { id: "c26d", bin: "benar", text: "R = ≤ pada {1,2,3} bersifat refleksif dan transitif", reason: "Setiap angka menghubungi dirinya; rantai ≤ juga tertutup." },
+    { id: "c26e", bin: "keliru", text: "Relasi tanpa pasangan diagonal tidak mungkin simetris", reason: "Simetris hanya soal pasangan balik; refleksif (diagonal) sifat terpisah." },
+    { id: "c26f", bin: "keliru", text: "Matriks yang simetris otomatis pasti transitif", reason: "Simetri dan transitif tidak saling menjamin; keduanya diperiksa terpisah." }
+  ]},
+  28: { total: 6, cards: [
+    { id: "c28a", bin: "rekursif", text: "S(n) = n + S(n − 1)", reason: "Memanggil fungsi yang sama untuk argumen yang lebih kecil." },
+    { id: "c28b", bin: "rekursif", text: "Memiliki kasus dasar, misalnya S(1) = 1", reason: "Basis menghentikan pemanggilan sebelum turun tanpa henti." },
+    { id: "c28c", bin: "rekursif", text: "Masalah dibagi menjadi submasalah yang lebih kecil", reason: "Rekursi menyelesaikan submasalah lalu menggabungkan hasilnya." },
+    { id: "c28d", bin: "tertutup", text: "S(n) = n(n + 1)/2", reason: "Nilai langsung dihitung dari n tanpa pemanggilan berulang." },
+    { id: "c28e", bin: "tertutup", text: "Tidak memanggil fungsi yang sama ke dirinya sendiri", reason: "Rumus eksplisit memakai operasi aritmetika langsung." },
+    { id: "c28f", bin: "tertutup", text: "Q(n) = n(n + 1)(2n + 1)/6", reason: "Rumus tertutup jumlah kuadrat untuk n bilangan asli." }
+  ]},
+  30: { total: 6, cards: [
+    { id: "c30a", bin: "sah", text: "JSON memuat daftar simpul dan daftar sisi {u, v, bobot}", reason: "Struktur minimum yang mudah dibangun menjadi adjasensi." },
+    { id: "c30b", bin: "sah", text: "Bobot tiap sisi ditampilkan sebagai label pada ruas", reason: "Visualisasi berbobot membedakan graf berbobot dari graf tanpa bobot." },
+    { id: "c30c", bin: "sah", text: "Graf boleh terputus; komponennya cukup dihitung dan ditampilkan", reason: "Validasi tidak harus memaksa seluruh simpul saling terhubung." },
+    { id: "c30d", bin: "keliru", text: "Sisi boleh menyebut simpul yang tidak terdaftar di nodes", reason: "Endpoint tidak dikenal akan membuat adjasensi tidak konsisten." },
+    { id: "c30e", bin: "keliru", text: "Halaman mandiri wajib memakai fetch untuk membaca berkas JSON lokal", reason: "file:// sering memblok fetch; pada halaman ini data memakai JSON inline, textarea, atau unggahan FileReader." },
+    { id: "c30f", bin: "keliru", text: "Semua bobot harus bernilai nol sebelum graf boleh digambar", reason: "Boleh bernilai positif atau negatif; label bobot tetap dapat ditampilkan." }
+  ]}
+};
+
+const EXSLOT = {
+  2: { total: 6, shuffle: ["s24", "s21", "s26", "s23", "s25", "s22"], cards: [
+    { id: "s21", order: 1, text: "Inisialisasi: dist[A] = 0, simpul lain ∞, prev semua null", reason: "Tabel iterasi dimulai dari simpul asal berjarak 0." },
+    { id: "s22", order: 2, text: "Pilih simpul belum final dengan jarak dist terkecil", reason: "Antrian prioritas Dijkstra selalu mengambil minimum." },
+    { id: "s23", order: 3, text: "Untuk tiap sisi keluar, hitung kandidat dist[u] + bobot sisi", reason: "Kandidat jarak lahir dari relaksasi tiap sisi." },
+    { id: "s24", order: 4, text: "Perbarui dist dan prev bila kandidat lebih kecil", reason: "Relaksasi hanya mengganti nilai bila jalur baru lebih murah." },
+    { id: "s25", order: 5, text: "Tandai simpul terpilih sebagai final (hijau pada grafik)", reason: "Sekali final, jarak simpul tidak diubah lagi." },
+    { id: "s26", order: 6, text: "Ulangi sampai semua simpul final, lalu susun jalur dari prev", reason: "Rekonstruksi jalur menelusuri prev dari tujuan ke asal." }
+  ]},
+  6: { total: 4, shuffle: ["i64", "i61", "i63", "i62"], cards: [
+    { id: "i61", order: 1, text: "Mulai di akar 50 dan bandingkan 45 dengan 50", reason: "Pencarian/penyisipan BST selalu dimulai dari akar." },
+    { id: "i62", order: 2, text: "45 < 50 → turun ke anak kiri, yaitu simpul 25", reason: "Nilai lebih kecil dibandingkan akar menuju anak kiri." },
+    { id: "i63", order: 3, text: "45 > 25 → turun ke anak kanan, yaitu simpul 35", reason: "Pada simpul 25, 45 lebih besar sehingga ke kanan." },
+    { id: "i64", order: 4, text: "45 > 35 dan 35 belum punya anak kanan → sisipkan sebagai anak kanan 35", reason: "Simpul kosong di sisi kanan dijadikan tempat sisip." }
+  ]},
+  9: { total: 6, shuffle: ["r93", "r91", "r96", "r94", "r92", "r95"], cards: [
+    { id: "r91", order: 1, text: "Pilih dua bilangan prima: p = 61 dan q = 53", reason: "Kunci RSA berawal dari dua prima rahasia." },
+    { id: "r92", order: 2, text: "Hitung modulus n = p × q = 3233", reason: "n dipakai bersama pada kunci publik dan privat." },
+    { id: "r93", order: 3, text: "Hitung φ(n) = (p−1)(q−1) = 60 × 52 = 3120", reason: "Fungsi Euler dipakai untuk memilih dan menghitung eksponen." },
+    { id: "r94", order: 4, text: "Pilih e = 17 yang saling prima dengan φ(n)", reason: "Eksponen publik e dipilih relatif prima terhadap φ(n)." },
+    { id: "r95", order: 5, text: "Hitung kunci privat d = e⁻¹ mod φ(n) = 2753", reason: "d adalah invers modular dari e pada φ(n)." },
+    { id: "r96", order: 6, text: "Tetapkan kunci publik (17, 3233) dan kunci privat (2753, 3233)", reason: "Pasangan (e, n) dibagikan; (d, n) dirahasiakan." }
+  ]},
+  13: { total: 4, shuffle: ["s133", "s131", "s134", "s132"], cards: [
+    { id: "s131", order: 1, code: true, text: "if calon_biaya < jarak[v]:", reason: "Pertama bandingkan biaya kandidat dengan jarak saat ini." },
+    { id: "s132", order: 2, code: true, text: "jarak[v] = calon_biaya", reason: "Bila kandidat lebih murah, perbarui jarak tetangga." },
+    { id: "s133", order: 3, code: true, text: "sebelumnya[v] = u", reason: "Catat simpul pendahulu untuk rekonstruksi jalur." },
+    { id: "s134", order: 4, code: true, text: "heapq.heappush(antrean, (calon_biaya, v))", reason: "Masukkan kandidat baru ke antrean prioritas." }
+  ]},
+  15: { total: 3, shuffle: ["s152", "s153", "s151"], cards: [
+    { id: "s151", order: 1, code: true, text: "self._inorder_rekursif(simpul.kiri, hasil)", reason: "Kunjungi seluruh subtree kiri lebih dulu." },
+    { id: "s152", order: 2, code: true, text: "hasil.append({\"kode\": simpul.kode, \"label\": simpul.label})", reason: "Setelah kiri, catat data simpul (akar subpohon)." },
+    { id: "s153", order: 3, code: true, text: "self._inorder_rekursif(simpul.kanan, hasil)", reason: "Terakhir kunjungi subtree kanan." }
+  ]},
+  17: { total: 4, shuffle: ["s172", "s174", "s171", "s173"], cards: [
+    { id: "s171", order: 1, code: true, text: "n = p * q", reason: "Modulus n adalah perkalian dua prima." },
+    { id: "s172", order: 2, code: true, text: "phi_n = (p - 1) * (q - 1)", reason: "Fungsi Euler φ(n) untuk memilih eksponen." },
+    { id: "s173", order: 3, code: true, text: "e = pilih_eksponen_publik(phi_n, calon_e=17)", reason: "Eksponen publik e relatif prima terhadap φ(n)." },
+    { id: "s174", order: 4, code: true, text: "d = invers_modular(e, phi_n)", reason: "Kunci privat d = invers e modulo φ(n)." }
+  ]},
+  19: { total: 4, shuffle: ["s193", "s191", "s194", "s192"], cards: [
+    { id: "s191", order: 1, code: true, text: "dikunjungi = {akar}", reason: "Prim dimulai dari satu simpul akar di dalam hutan pohon." },
+    { id: "s192", order: 2, code: true, text: "antrean = [(bobot, akar, v) for v, bobot in adj[akar]]", reason: "Sisi keluar akar dikumpulkan sebagai kandidat awal." },
+    { id: "s193", order: 3, code: true, text: "if v in dikunjungi:\n    continue", reason: "Sisi menuju simpul yang sudah di pohon dilewati agar tidak ada siklus." },
+    { id: "s194", order: 4, code: true, text: "heapq.heappush(antrean, (bobot, v, berikut))", reason: "Sisi baru dari simpul yang baru ditambahkan dimasukkan ke antrean." }
+  ]},
+  21: { total: 4, shuffle: ["s213", "s211", "s214", "s212"], cards: [
+    { id: "s211", order: 1, code: true, text: "ukuran_alfabet = 10  # digit 0–9", reason: "Tetapkan jumlah kemungkinan pada satu karakter." },
+    { id: "s212", order: 2, code: true, text: "ruang = ukuran_alfabet ** panjang", reason: "Kaidah perkalian: tiap posisi saling bebas, jadi A pangkat L." },
+    { id: "s213", order: 3, code: true, text: "worst = ruang / tebakan_per_detik", reason: "Worst case memeriksa seluruh ruang kunci." },
+    { id: "s214", order: 4, code: true, text: "rata2 = ruang / (2 * tebakan_per_detik)", reason: "Rata-rata menemukan kata sandi setelah separuh ruang diperiksa." }
+  ]},
+  23: { total: 4, shuffle: ["s232", "s234", "s231", "s233"], cards: [
+    { id: "s231", order: 1, code: true, text: "for p, q in product([False, True], repeat=2):", reason: "Ciptakan semua kombinasi nilai p dan q (4 baris)." },
+    { id: "s232", order: 2, code: true, text: "hasil = (not p) or q", reason: "Implikasi p → q setara dengan ¬p ∨ q." },
+    { id: "s233", order: 3, code: true, text: "tabel.append((p, q, hasil))", reason: "Catat tiap baris nilai kebenaran ke dalam tabel." },
+    { id: "s234", order: 4, code: true, text: "print(f\"{p!s:<5} {q!s:<5} {hasil}\")", reason: "Cetak satu baris tabel kebenaran." }
+  ]},
+  25: { total: 4, shuffle: ["s253", "s251", "s254", "s252"], cards: [
+    { id: "s251", order: 1, code: true, text: "for (a, b) in relasi:", reason: "Ambil satu pasangan (a, b) dari relasi." },
+    { id: "s252", order: 2, code: true, text: "for (b2, c) in relasi:", reason: "Cari pasangan lanjutan (b, c) dengan simpul tengah yang sama." },
+    { id: "s253", order: 3, code: true, text: "if b == b2 and (a, c) not in relasi:", reason: "Syarat pelanggaran: rantai ada tetapi (a, c) belum terdaftar." },
+    { id: "s254", order: 4, code: true, text: "return (a, b, c)  # bukti relasi tidak transitif", reason: "Simpan kesaksian; bila tidak ada bukti, relasi transitif." }
+  ]},
+  27: { total: 4, shuffle: ["s272", "s274", "s271", "s273"], cards: [
+    { id: "s271", order: 1, code: true, text: "def uji_induksi_numerik(n_maks):", reason: "Fungsi penguji dimulai dengan definisi nama dan batas N." },
+    { id: "s272", order: 2, code: true, text: "for n in range(1, n_maks + 1):", reason: "Uji seluruh nilai dari basis n = 1 sampai N." },
+    { id: "s273", order: 3, code: true, text: "assert jumlah_asli(n) == tertutup_jumlah(n)", reason: "Bandingkan hasil rekursif dengan rumus tertutup di tiap n." },
+    { id: "s274", order: 4, code: true, text: "return True  # seluruh basis dan langkah numerik cocok", reason: "Tidak ada pelanggaran berarti uji numerik lolos." }
+  ]},
+  29: { total: 4, shuffle: ["s292", "s294", "s291", "s293"], cards: [
+    { id: "s291", order: 1, code: true, text: "with open(path, encoding=\"utf-8\") as berkas:", reason: "Buka berkas data JSON sebelum isi-nya dibaca." },
+    { id: "s292", order: 2, code: true, text: "data = json.load(berkas)", reason: "Urai teks JSON menjadi objek Python nodes dan edges." },
+    { id: "s293", order: 3, code: true, text: "graf = bangun_adjacencies(data[\"nodes\"], data[\"edges\"])", reason: "Bangun daftar tetangga dan validasi endpoint sisi." },
+    { id: "s294", order: 4, code: true, text: "gambar_graf_bobot(graf, label_bobot=True)", reason: "Render simpul, ruas, dan label bobot terakhir." }
+  ]}
+};
+
+const exState = {};
+Object.keys(EXBIN).forEach((k) => (exState[k] = { done: 0, total: EXBIN[k].total }));
+Object.keys(EXSLOT).forEach((k) => (exState[k] = { done: 0, total: EXSLOT[k].total }));
+
+function binScore(ex) {
+  document.getElementById(`ex${ex}Score`).textContent = `Benar ${exState[ex].done} / ${EXBIN[ex].total}`;
+}
+const escHTML = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function cardMarkup(c, withFb) {
+  const inner = c.code ? `<code>${escHTML(c.text)}</code>` : `<span>${escHTML(c.text)}</span>`;
+  const fb = withFb ? `<span class="fb">✓ ${escHTML(c.reason)}</span>` : "";
+  return inner + fb;
+}
+
+function renderBinPool(ex) {
+  const list = document.querySelector(`[data-list="${ex}"]`);
+  list.innerHTML = "";
+  EXBIN[ex].cards.filter((c) => !c.placed).forEach((c) => {
+    const el = document.createElement("div");
+    el.className = "ex-card" + (c.code ? " ex-code-card" : "");
+    el.draggable = true;
+    el.innerHTML = cardMarkup(c, false);
+    el.addEventListener("dragstart", (e) =>
+      e.dataTransfer.setData("text/plain", JSON.stringify({ ex, id: c.id, kind: "bin" }))
+    );
+    list.appendChild(el);
+  });
+  binScore(ex);
+}
+
+function bindBins() {
+  document.querySelectorAll(".ex-dropzone").forEach((zone) => {
+    zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("over"); });
+    zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("over");
+      let p = {};
+      try { p = JSON.parse(e.dataTransfer.getData("text/plain") || "{}"); } catch (_) {}
+      if (p.kind !== "bin" || !EXBIN[p.ex]) return;
+      const card = EXBIN[p.ex].cards.find((c) => c.id === p.id);
+      if (!card || card.placed) return;
+      const msg = document.querySelector(`[data-msg="${p.ex}"]`);
+      if (card.bin === zone.dataset.bin) {
+        card.placed = true;
+        exState[p.ex].done++;
+        const target = zone.querySelector(`[data-drop-list="${p.ex}"]`);
+        const el = document.createElement("div");
+        el.className = "ex-card ok" + (card.code ? " ex-code-card" : "");
+        el.innerHTML = cardMarkup(card, true);
+        target.appendChild(el);
+        msg.textContent = "✓ Benar. " + card.reason;
+        msg.className = "ex-msg good";
+        renderBinPool(p.ex);
+        if (exState[p.ex].done === EXBIN[p.ex].total) {
+          msg.textContent = "Selamat — semua kartu latihan ini sudah benar.";
+          msg.className = "ex-msg good";
+        }
+      } else {
+        msg.textContent = "✗ Kurang tepat untuk kotak ini — baca kembali ciri masing-masing metode.";
+        msg.className = "ex-msg bad";
+      }
+    });
+  });
+}
+
+function slotScore(ex) {
+  document.getElementById(`ex${ex}Score`).textContent = `Urutan benar ${exState[ex].done} / ${EXSLOT[ex].total}`;
+}
+function renderSlotPool(ex) {
+  const list = document.querySelector(`[data-list="${ex}"]`);
+  list.innerHTML = "";
+  EXSLOT[ex].shuffle.forEach((id) => {
+    const c = EXSLOT[ex].cards.find((x) => x.id === id);
+    if (c.placed) return;
+    const el = document.createElement("div");
+    el.className = "ex-card" + (c.code ? " ex-code-card" : "");
+    el.draggable = true;
+    el.innerHTML = cardMarkup(c, false);
+    el.addEventListener("dragstart", (e) =>
+      e.dataTransfer.setData("text/plain", JSON.stringify({ ex, id: c.id, kind: "slot" }))
+    );
+    list.appendChild(el);
+  });
+  slotScore(ex);
+}
+function renderSlots(ex) {
+  const box = document.getElementById(`ex${ex}Slots`);
+  box.innerHTML = "";
+  for (let i = 1; i <= EXSLOT[ex].total; i++) {
+    const slot = document.createElement("div");
+    slot.className = "ex-slot";
+    slot.dataset.slot = i;
+    slot.innerHTML = `<div class="slot-head">Langkah ${i}</div><div data-slot-list="${i}"></div>`;
+    slot.addEventListener("dragover", (e) => { e.preventDefault(); slot.classList.add("over"); });
+    slot.addEventListener("dragleave", () => slot.classList.remove("over"));
+    slot.addEventListener("drop", (e) => {
+      e.preventDefault();
+      slot.classList.remove("over");
+      let p = {};
+      try { p = JSON.parse(e.dataTransfer.getData("text/plain") || "{}"); } catch (_) {}
+      if (p.kind !== "slot" || p.ex !== ex) return;
+      const c = EXSLOT[ex].cards.find((x) => x.id === p.id);
+      if (!c || c.placed) return;
+      const msg = document.querySelector(`[data-msg="${ex}"]`);
+      if (c.order === i) {
+        c.placed = true;
+        exState[ex].done++;
+        slot.classList.add("ok");
+        const el = document.createElement("div");
+        el.className = "ex-card ok" + (c.code ? " ex-code-card" : "");
+        el.innerHTML = cardMarkup(c, true);
+        slot.querySelector(`[data-slot-list="${i}"]`).appendChild(el);
+        msg.textContent = `✓ Benar untuk langkah ${i}.`;
+        msg.className = "ex-msg good";
+        renderSlotPool(ex);
+        if (exState[ex].done === EXSLOT[ex].total) {
+          msg.textContent = "Urutan lengkap dan benar.";
+          msg.className = "ex-msg good";
+        }
+      } else {
+        msg.textContent = `✗ Belum tepat di langkah ${i}; kartu ini seharusnya pada posisi urut lain.`;
+        msg.className = "ex-msg bad";
+      }
+    });
+    box.appendChild(slot);
+  }
+}
+
+document.querySelectorAll("[data-reset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const ex = btn.dataset.reset;
+    if (EXBIN[ex]) {
+      EXBIN[ex].cards.forEach((c) => (c.placed = false));
+      exState[ex].done = 0;
+      document.querySelectorAll(`[data-drop-list="${ex}"]`).forEach((d) => (d.innerHTML = ""));
+      const m = document.querySelector(`[data-msg="${ex}"]`);
+      if (m) { m.textContent = ""; m.className = "ex-msg"; }
+      renderBinPool(ex);
+    } else if (EXSLOT[ex]) {
+      EXSLOT[ex].cards.forEach((c) => (c.placed = false));
+      exState[ex].done = 0;
+      const m = document.querySelector(`[data-msg="${ex}"]`);
+      if (m) { m.textContent = ""; m.className = "ex-msg"; }
+      renderSlots(ex);
+      renderSlotPool(ex);
+    }
+  });
+});
+
+const exModBtns = document.querySelectorAll(".ex-tab-btn");
+exModBtns.forEach((b) =>
+  b.addEventListener("click", () => {
+    exModBtns.forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    document.querySelectorAll(".ex-block").forEach((p) =>
+      p.classList.toggle("active", p.dataset.module === b.dataset.mod)
+    );
+  })
+);
+
+// ===== Modal cuplikan kode Python =====
+const SNIPPETS = {
+  w2_relax: {
+    title: "graf_gudang.py · dijkstra_dengan_tabel (relaksasi)",
+    sub: "Inti iterasi Dijkstra: ambil minimum heap, relaksasi sisi keluar.",
+    note: "Dataset kampus (JSON) dan skenario putus/turun bobot memakai alur data yang sama; helper khusus (muat_dataset_json, bangun_skenario) menyusul pada revisi Python.",
+    code:
+`while antrean:
+    biaya_kini, u = heapq.heappop(antrean)
+    if u in dikunjungi:      # entri basi heap dilewati
+        continue
+    for v, bobot in self.tetangga[u]:
+        calon_biaya = biaya_kini + bobot
+        if calon_biaya < jarak[v]:   # relaksasi
+            jarak[v] = calon_biaya
+            sebelumnya[v] = u
+            heapq.heappush(antrean, (calon_biaya, v))`
+  },
+  w2_validasi: {
+    title: "graf_gudang.py · validasi_bobot_non_negatif",
+    sub: "Dijkstra hanya boleh menerima bobot tak negatif.",
+    code:
+`def validasi_bobot_non_negatif(self):
+    for asal, daftar_sisi in self.tetangga.items():
+        for tujuan, bobot in daftar_sisi:
+            if bobot < 0:
+                raise ValueError(
+                    f"Bobot negatif tidak didukung Dijkstra: "
+                    f"{asal}-{tujuan} ({bobot})"
+                )`
+  },
+  w2_tambah: {
+    title: "graf_gudang.py · tambah_sisi (fallback skenario)",
+    sub: "Fungsi terdekat yang dipakai web saat membangun ulang graf.",
+    note: "Skenario putus B–C, putus B–D, dan F–G = 1 pada web diatur dengan mengubah daftar sisi sebelum menghitung ulang; fungsi bangun_skenario khusus akan ditambahkan pada revisi Python.",
+    code:
+`def tambah_sisi(self, asal, tujuan, bobot):
+    self.tambah_simpul(asal)
+    self.tambah_simpul(tujuan)
+    self.tetangga[asal].append((tujuan, bobot))
+    self.tetangga[tujuan].append((asal, bobot))
+
+# Alur skenario web: bangun ulang sisi sesuai kondisi,
+# lalu panggil dijkstra_dengan_tabel("A") untuk menghitung ulang.`
+  },
+  w1_pre: {
+    title: "pohon_biner.py · preorder rekursif",
+    sub: "Akar → kiri → kanan.",
+    code:
+`def _preorder_rekursif(self, simpul, hasil):
+    if simpul is None:
+        return
+    hasil.append({"kode": simpul.kode, "label": simpul.label})
+    self._preorder_rekursif(simpul.kiri, hasil)
+    self._preorder_rekursif(simpul.kanan, hasil)`
+  },
+  w1_in: {
+    title: "pohon_biner.py · inorder rekursif",
+    sub: "Kiri → akar → kanan; pada BST hasilnya terurut.",
+    code:
+`def _inorder_rekursif(self, simpul, hasil):
+    if simpul is None:
+        return
+    self._inorder_rekursif(simpul.kiri, hasil)
+    hasil.append({"kode": simpul.kode, "label": simpul.label})
+    self._inorder_rekursif(simpul.kanan, hasil)`
+  },
+  w1_post: {
+    title: "pohon_biner.py · postorder rekursif",
+    sub: "Kiri → kanan → akar.",
+    code:
+`def _postorder_rekursif(self, simpul, hasil):
+    if simpul is None:
+        return
+    self._postorder_rekursif(simpul.kiri, hasil)
+    self._postorder_rekursif(simpul.kanan, hasil)
+    hasil.append({"kode": simpul.kode, "label": simpul.label})`
+  },
+  w1_sisip: {
+    title: "pohon_biner.py · sisip BST iteratif",
+    sub: "Kecil ke kiri, besar ke kanan; kode sama perbarui label.",
+    code:
+`def sisip(self, kode, label):
+    if self.akar is None:
+        self.akar = SimpulGudang(kode, label)
+        return
+    sekarang = self.akar
+    while True:
+        if kode < sekarang.kode:
+            if sekarang.kiri is None:
+                sekarang.kiri = SimpulGudang(kode, label)
+                return
+            sekarang = sekarang.kiri
+        elif kode > sekarang.kode:
+            if sekarang.kanan is None:
+                sekarang.kanan = SimpulGudang(kode, label)
+                return
+            sekarang = sekarang.kanan
+        else:
+            sekarang.label = label
+            return`
+  },
+  p1_gcd: {
+    title: "rsa_modular.py · gcd_euclidean",
+    sub: "Pembagian berulang sampai sisa 0.",
+    code:
+`def gcd_euclidean(a, b):
+    a, b = abs(a), abs(b)
+    while b != 0:
+        a, b = b, a % b
+    return a`
+  },
+  p1_invers: {
+    title: "rsa_modular.py · invers_modular",
+    sub: "Memakai extended GCD; hasil dibawa ke modulo positif.",
+    code:
+`def invers_modular(a, m):
+    if m <= 1:
+        raise ValueError("Modulus m harus lebih besar dari 1.")
+    g, x, _ = extended_gcd(a, m)
+    if g != 1:
+        raise ValueError(f"Invers tidak ada karena gcd({a},{m}) = {g}.")
+    return x % m`
+  },
+  p1_kunci: {
+    title: "rsa_modular.py · pembangkitan kunci",
+    sub: "n, φ(n), e publik, lalu d privat.",
+    code:
+`n = p * q
+phi_n = (p - 1) * (q - 1)
+e = pilih_eksponen_publik(phi_n, calon_e=17)
+d = invers_modular(e, phi_n)
+# Publik: (e, n) = (17, 3233)
+# Privat: (d, n) = (2753, 3233)`
+  },
+  p1_enk: {
+    title: "rsa_modular.py · enkripsi_teks",
+    sub: "Tiap karakter di-ASCII-kan lalu dipangkatkan dengan e.",
+    code:
+`def enkripsi_teks(teks, e, n):
+    cipher = []
+    for karakter in teks:
+        nilai_kode = ord(karakter)
+        if nilai_kode >= n:
+            raise ValueError("Kode karakter melebihi modulus n.")
+        cipher.append(pow(nilai_kode, e, n))
+    return cipher`
+  },
+  p1_dek: {
+    title: "rsa_modular.py · dekripsi_teks",
+    sub: "Dipangkatkan dengan d, lalu kembali ke karakter.",
+    code:
+`def dekripsi_teks(cipher, d, n):
+    hasil = []
+    for angka in cipher:
+        nilai_kode = pow(angka, d, n)
+        hasil.append(chr(nilai_kode))
+    return "".join(hasil)`
+  },
+  mst_kruskal: {
+    title: "graf_gudang.py · kruskal_mst (Union-Find)",
+    sub: "Urutkan sisi; terima bila tidak membentuk siklus.",
+    note: "Kruskal berhenti setelah n − 1 sisi; di graf 7 simpul diperoleh 6 sisi dengan total 15.",
+    code:
+`def kruskal_mst(sisi):
+    sisi_terurut = sorted(sisi, key=lambda e: e[2])
+    parent = {n: n for n in semua_simpul(sisi)}
+
+    def cari(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    diterima, total = [], 0
+    for u, v, bobot in sisi_terurut:
+        if cari(u) != cari(v):
+            parent[cari(u)] = cari(v)
+            diterima.append((u, v, bobot))
+            total += bobot
+    return diterima, total`
+  },
+  mst_prim: {
+    title: "graf_gudang.py · prim_mst (antrean prioritas)",
+    sub: "Tumbuhkan pohon dari akar; selalu ambil sisi terpendek yang keluar pohon.",
+    note: "Prim di graf ini menghasilkan total MST yang sama (15); urutan penambahan simpul berbeda dari Kruskal.",
+    code:
+`import heapq
+
+def prim_mst(sisi, akar="A"):
+    adj = bangun_adjacencies(sisi)
+    dikunjungi = {akar}
+    antrean = [(b, akar, v) for v, b in adj[akar]]
+    heapq.heapify(antrean)
+    diterima, total = [], 0
+
+    while antrean and len(dikunjungi) < len(adj):
+        bobot, u, v = heapq.heappop(antrean)
+        if v in dikunjungi:
+            continue
+        dikunjungi.add(v)
+        diterima.append((u, v, bobot))
+        total += bobot
+        for berikut, b in adj[v]:
+            if berikut not in dikunjungi:
+                heapq.heappush(antrean, (b, v, berikut))
+    return diterima, total`
+  },
+  p2_ruang: {
+    title: "kunci_analyzer.py · hitung_ruang_kunci",
+    sub: "Kaidah perkalian: tiap posisi karakter bebas memilih dari alfabet.",
+    code:
+`def hitung_ruang_kunci(panjang: int, ukuran_alfabet: int) -> int:
+    # A = jumlah kemungkinan satu karakter
+    # L = panjang kata sandi; ruang = A pangkat L
+    return ukuran_alfabet ** panjang`
+  },
+  p2_waktu: {
+    title: "kunci_analyzer.py · estimasi_waktu",
+    sub: "Worst case seluruh ruang; rata-rata separuh ruang.",
+    code:
+`def estimasi_waktu(ruang_kunci: int,
+                   tebakan_per_detik: int,
+                   rata_rata: bool = True) -> float:
+    # Worst case: seluruh ruang diperiksa.
+    # Rata-rata: separuh ruang sebelum kata sandi ditemukan.
+    pembagi = 2 if rata_rata else 1
+    return (ruang_kunci / pembagi) / tebakan_per_detik`
+  },
+  p3_tabel: {
+    title: "logika_proposisi.py · tabel_implikasi",
+    sub: "Menghasilkan empat baris p dan q untuk p → q.",
+    code:
+`from itertools import product
+
+def tabel_implikasi():
+    print("p     q     p → q")
+    for p, q in product([False, True], repeat=2):
+        hasil = (not p) or q
+        print(f"{p!s:<5} {q!s:<5} {hasil}")`
+  },
+  p3_setara: {
+    title: "logika_proposisi.py · setara",
+    sub: "Bandingkan seluruh baris sebelum menyatakan dua rumus setara.",
+    note: "Contoh pada komentar: De Morgan pertama bernilai True (setara).",
+    code:
+`from itertools import product
+
+def setara(rumus1, rumus2, variabel=("p", "q")):
+    for nilai in product([False, True], repeat=len(variabel)):
+        lokal = dict(zip(variabel, nilai))
+        if eval(rumus1, {}, lokal) != eval(rumus2, {}, lokal):
+            return False
+    return True
+
+# setara("not (p and q)", "not p or not q")  # True
+# setara("p and q", "p or q")                # False`
+  },
+  p4_sifat: {
+    title: "relasi_properti.py · refleksif, simetris, transitif",
+    sub: "Tiga definisi dasar atas himpunan pasangan terurut.",
+    code:
+`def refleksif(relasi, himpunan):
+    return all((x, x) in relasi for x in himpunan)
+
+def simetris(relasi):
+    return all((b, a) in relasi for (a, b) in relasi)
+
+def transitif(relasi):
+    return all(
+        (a, c) in relasi
+        for (a, b) in relasi
+        for (b2, c) in relasi
+        if b == b2
+    )`
+  },
+  p4_bukti: {
+    title: "relasi_properti.py · bukti pelanggaran transitif",
+    sub: "Mengembalikan satu kesaksian (a, b, c) bila relasi belum transitif.",
+    code:
+`def bukti_pelanggaran_transitif(relasi):
+    for (a, b) in relasi:
+        for (b2, c) in relasi:
+            if b == b2 and (a, c) not in relasi:
+                return (a, b, c)
+    return None  # tidak ada bukti => transitif`
+  },
+  p5_rekursif: {
+    title: "rekursi_induksi.py · fungsi rekursif",
+    sub: "Tiga deret dengan kasus dasar dan pemanggilan diri pada argumen lebih kecil.",
+    code:
+`def jumlah_asli(n):
+    if n == 1:
+        return 1
+    return n + jumlah_asli(n - 1)
+
+def jumlah_kuadrat(n):
+    if n == 1:
+        return 1
+    return n * n + jumlah_kuadrat(n - 1)
+
+def pangkat_dua(n):
+    if n == 1:
+        return 2
+    return 2 * pangkat_dua(n - 1)`
+  },
+  p5_induksi: {
+    title: "rekursi_induksi.py · rumus tertutup dan uji numerik",
+    sub: "Membandingkan hasil rekursif dengan rumus tertutup untuk n = 1 sampai N.",
+    code:
+`def tertutup_jumlah(n):
+    return n * (n + 1) // 2
+
+def tertutup_kuadrat(n):
+    return n * (n + 1) * (2 * n + 1) // 6
+
+def tertutup_pangkat(n):
+    return 2 ** n
+
+def uji_induksi_numerik(n_maks):
+    for n in range(1, n_maks + 1):
+        assert jumlah_asli(n) == tertutup_jumlah(n)
+        assert jumlah_kuadrat(n) == tertutup_kuadrat(n)
+        assert pangkat_dua(n) == tertutup_pangkat(n)
+    return True`
+  },
+  p6_muat: {
+    title: "graf_json.py · muat_graf_json",
+    sub: "Membaca nodes dan edges dari berkas JSON sintetis.",
+    note: "Pada halaman web berkas dibaca melalui textarea/FileReader; skrip Python memakai json standar.",
+    code:
+`import json
+
+def muat_graf_json(path):
+    with open(path, encoding="utf-8") as berkas:
+        data = json.load(berkas)
+
+    simpul = [n["id"] for n in data["nodes"]]
+    sisi = [(e["u"], e["v"], e["w"]) for e in data["edges"]]
+
+    for u, v, _ in sisi:
+        if u not in simpul or v not in simpul:
+            raise ValueError(f"Sisi menunjuk simpul tidak dikenal: {u}-{v}")
+    return simpul, sisi`
+  },
+  p6_gambar: {
+    title: "graf_json.py · gambar_graf_bobot",
+    sub: "Pustaka tambahan visualisasi: networkx dan matplotlib (dicatat di requirements.txt).",
+    code:
+`import networkx as nx
+import matplotlib.pyplot as plt
+
+def gambar_graf_bobot(data):
+    graf = nx.Graph()
+    for n in data["nodes"]:
+        graf.add_node(n["id"])
+    for e in data["edges"]:
+        graf.add_edge(e["u"], e["v"], weight=e["w"])
+
+    pos = nx.spring_layout(graf, seed=7)
+    nx.draw(graf, pos, with_labels=True,
+            node_color="#dbeafe", node_size=900, edge_color="#64748b")
+    bobot = nx.get_edge_attributes(graf, "weight")
+    nx.draw_networkx_edge_labels(graf, pos, edge_labels=bobot)
+    plt.axis("off")
+    plt.show()`
+  }
+};
+
+function tintPython(code) {
+  // Satu kali gantian (single pass): span yang disisipkan tidak pernah
+  // dipindai ulang oleh regex lain, sehingga atribut kelas tidak ikut diwarnai.
+  return escHTML(code).replace(
+    /(#[^\n]*)|("[^"\n]*")|\b(\d+(?:\.\d+)?)\b|\b(if|elif|else|for|while|return|def|class|import|from|continue|raise|None|True|False|in|is|not|and|or)\b/g,
+    (m, cm, str, num, kw) => {
+      if (cm) return `<span class="tok-cm">${cm}</span>`;
+      if (str) return `<span class="tok-str">${str}</span>`;
+      if (num) return `<span class="tok-num">${num}</span>`;
+      if (kw) return `<span class="tok-kw">${kw}</span>`;
+      return m;
+    }
+  );
+}
+
+function openSnippet(key) {
+  const s = SNIPPETS[key];
+  if (!s) return;
+  document.getElementById("code-modal-title").textContent = s.title;
+  document.getElementById("code-modal-sub").textContent = s.sub || "";
+  document.getElementById("code-modal-body").innerHTML = tintPython(s.code);
+  document.getElementById("code-modal-note").textContent = s.note || "";
+  document.getElementById("code-modal").hidden = false;
+}
+function closeSnippet() {
+  document.getElementById("code-modal").hidden = true;
+}
+document.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", closeSnippet));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSnippet(); });
+document.querySelectorAll("[data-code]").forEach((b) =>
+  b.addEventListener("click", () => {
+    if (b.dataset.code === "w1_tree") {
+      openSnippet({ preorder: "w1_pre", inorder: "w1_in", postorder: "w1_post" }[treeMode]);
+      return;
+    }
+    if (b.dataset.code === "mst_auto") {
+      openSnippet(mstMode === "kruskal" ? "mst_kruskal" : "mst_prim");
+      return;
+    }
+    openSnippet(b.dataset.code);
+  })
+);
+
+// ======================================================
+// MODUL P6: VISUALISASI GRAF JSON
+// ======================================================
+const P6_PRESET_DEFS = {
+  gudang: {
+    label: "Gudang terhubung",
+    data: {
+      nodes: Object.entries(NODE_POS_GUDANG).map(([id, p]) => ({ id, x: p.x, y: p.y })),
+      edges: EDGES_GUDANG.map(([u, v, w]) => ({ u, v, w }))
+    }
+  },
+  kampus: {
+    label: "Kampus terhubung",
+    data: {
+      nodes: Object.entries(NODE_POS_KAMPUS).map(([id, p]) => ({ id, x: p.x, y: p.y })),
+      edges: EDGES_KAMPUS.map(([u, v, w]) => ({ u, v, w }))
+    }
+  },
+  putus: {
+    label: "Contoh terputus + simpul tunggal",
+    data: {
+      nodes: [
+        { id: "A", x: 120, y: 105 }, { id: "B", x: 255, y: 105 }, { id: "C", x: 188, y: 225 },
+        { id: "D", x: 430, y: 125 }, { id: "E", x: 535, y: 230 }, { id: "F", x: 390, y: 300 }
+      ],
+      edges: [
+        { u: "A", v: "B", w: 2 }, { u: "B", v: "C", w: 3 },
+        { u: "D", v: "E", w: 4 }
+      ]
+    }
+  },
+  kosong: { label: "Graf kosong (uji batas)", data: { nodes: [], edges: [] } }
+};
+let p6ActivePreset = "gudang";
+
+function p6Validate(data) {
+  const errors = [];
+  const warnings = [];
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    errors.push("JSON harus berupa objek dengan properti nodes dan edges.");
+    return { errors, warnings, nodes: [], edges: [] };
+  }
+  if (!Array.isArray(data.nodes)) errors.push("Properti `nodes` harus berupa larasan.");
+  if (!Array.isArray(data.edges)) errors.push("Properti `edges` harus berupa larasan.");
+  const nodes = Array.isArray(data.nodes) ? data.nodes : [];
+  const edges = Array.isArray(data.edges) ? data.edges : [];
+  const ids = new Set();
+  nodes.forEach((n, i) => {
+    if (!n || typeof n !== "object" || !String(n.id || "").trim()) {
+      errors.push(`nodes[${i}] harus memiliki properti id.`);
+    } else {
+      ids.add(String(n.id));
+    }
+  });
+  edges.forEach((e, i) => {
+    if (!e || typeof e !== "object") {
+      errors.push(`edges[${i}] harus berupa objek {u, v, w}.`);
+      return;
+    }
+    if (!e.u || !e.v) errors.push(`edges[${i}] harus memiliki properti u dan v.`);
+    else if (!ids.has(String(e.u)) || !ids.has(String(e.v))) errors.push(`edges[${i}] menunjuk simpul yang tidak terdaftar.`);
+    if (typeof e.w !== "number" || !Number.isFinite(e.w)) errors.push(`edges[${i}].w harus berupa angka terbatas.`);
+    else if (e.w < 0) warnings.push(`Bobot negatif ${e.u}–${e.v}; jangan dipakai langsung oleh Dijkstra tanpa penyesuaian.`);
+  });
+  return { errors, warnings, nodes, edges };
+}
+
+function p6Layout(nodes) {
+  const cx = 320;
+  const cy = 180;
+  const radius = 125;
+  nodes.forEach((n, i) => {
+    if (typeof n.x !== "number" || typeof n.y !== "number") {
+      if (nodes.length === 1) { n.x = cx; n.y = cy; return; }
+      const angle = -Math.PI / 2 + (2 * Math.PI * i) / nodes.length;
+      n.x = Math.round(cx + radius * Math.cos(angle));
+      n.y = Math.round(cy + radius * Math.sin(angle));
+    }
+  });
+}
+
+function p6Components(nodes, edges) {
+  const adj = new Map(nodes.map((n) => [String(n.id), []]));
+  edges.forEach((e) => {
+    adj.get(String(e.u)).push(String(e.v));
+    adj.get(String(e.v)).push(String(e.u));
+  });
+  const seen = new Set();
+  let count = 0;
+  nodes.forEach((n) => {
+    const start = String(n.id);
+    if (seen.has(start)) return;
+    count += 1;
+    const stack = [start];
+    while (stack.length) {
+      const cur = stack.pop();
+      if (seen.has(cur)) continue;
+      seen.add(cur);
+      (adj.get(cur) || []).forEach((next) => stack.push(next));
+    }
+  });
+  return count;
+}
+
+function p6Render() {
+  const status = document.getElementById("p6-status");
+  const svg = document.getElementById("p6-svg");
+  let data;
+  try {
+    data = JSON.parse(document.getElementById("p6-json").value);
+  } catch (err) {
+    status.className = "callout bad";
+    status.textContent = `✗ JSON tidak valid: ${err.message}`;
+    svg.innerHTML = `<text x="320" y="180" text-anchor="middle" fill="#64748b">Perbaiki JSON sebelum menggambar graf.</text>`;
+    ["p6-nodes", "p6-edges", "p6-weight", "p6-components"].forEach((id) => (document.getElementById(id).textContent = "–"));
+    document.getElementById("p6-adj").textContent = "";
+    return;
+  }
+  const { errors, warnings, nodes, edges } = p6Validate(data);
+  nodes.forEach((n) => { n.id = String(n.id); });
+
+  if (errors.length) {
+    status.className = "callout bad";
+    status.innerHTML = "✗ Perlu dikoreksi:<br>• " + errors.map(escHTML).join("<br>• ");
+    svg.innerHTML = `<text x="320" y="180" text-anchor="middle" fill="#64748b">Validasi gagal; graf belum digambar.</text>`;
+    ["p6-nodes", "p6-edges", "p6-weight", "p6-components"].forEach((id) => (document.getElementById(id).textContent = "–"));
+    document.getElementById("p6-adj").textContent = "";
+    return;
+  }
+
+  p6Layout(nodes);
+  const pos = new Map(nodes.map((n) => [n.id, n]));
+  const totalWeight = edges.reduce((sum, e) => sum + e.w, 0);
+  const components = p6Components(nodes, edges);
+
+  let html = "";
+  edges.forEach((e) => {
+    const a = pos.get(String(e.u));
+    const b = pos.get(String(e.v));
+    html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#94a3b8" stroke-width="2.2" />`;
+    html += `<text x="${(a.x + b.x) / 2}" y="${(a.y + b.y) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155" stroke="#fff" stroke-width="4" paint-order="stroke">${e.w}</text>`;
+  });
+  nodes.forEach((n) => {
+    html += `<circle cx="${n.x}" cy="${n.y}" r="21" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2" />`;
+    html += `<text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">${escHTML(n.id)}</text>`;
+  });
+  svg.innerHTML = html || `<text x="320" y="180" text-anchor="middle" fill="#64748b">Graf kosong — tambahkan nodes pada JSON.</text>`;
+
+  document.getElementById("p6-nodes").textContent = nodes.length;
+  document.getElementById("p6-edges").textContent = edges.length;
+  document.getElementById("p6-weight").textContent = totalWeight;
+  document.getElementById("p6-components").textContent = nodes.length === 0 ? "0 (kosong)" : components;
+
+  status.className = "callout good";
+  const hubungan = nodes.length === 0 ? "graf kosong" : components === 1 ? "terhubung" : `terputus (${components} komponen)`;
+  status.textContent = `✓ Data valid: ${nodes.length} simpul, ${edges.length} sisi, total bobot ${totalWeight}; graf ${hubungan}.` +
+    (warnings.length ? " Catatan: " + warnings.join(" ") : "");
+
+  const adj = new Map(nodes.map((n) => [n.id, []]));
+  edges.forEach((e) => {
+    adj.get(String(e.u)).push(`${e.v} (${e.w})`);
+    adj.get(String(e.v)).push(`${e.u} (${e.w})`);
+  });
+  document.getElementById("p6-adj").textContent = [...adj.keys()].sort().map((id) => {
+    const neighbors = adj.get(id).sort().join(", ");
+    return `${id}: ${neighbors || "—"}`;
+  }).join("\n");
+
+  document.querySelectorAll("#p6-preset-row .chip").forEach((b) => {
+    b.classList.toggle("active", b.dataset.preset === p6ActivePreset);
+  });
+}
+
+function p6SetPreset(key) {
+  p6ActivePreset = key;
+  document.getElementById("p6-json").value = JSON.stringify(P6_PRESET_DEFS[key].data, null, 2);
+  p6Render();
+}
+const p6PresetRow = document.getElementById("p6-preset-row");
+Object.entries(P6_PRESET_DEFS).forEach(([key, def]) => {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.dataset.preset = key;
+  b.textContent = def.label;
+  b.addEventListener("click", () => p6SetPreset(key));
+  p6PresetRow.appendChild(b);
+});
+document.getElementById("p6-load").addEventListener("click", p6Render);
+document.getElementById("p6-file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById("p6-json").value = String(reader.result);
+    p6Render();
+  };
+  reader.readAsText(file);
+});
+p6SetPreset("gudang");
+
+// ======================================================
+// MODUL P5: REKURSI DAN INDUKSI NUMERIK
+// ======================================================
+const P5_SEQUENCES = [
+  {
+    id: "jumlah", nama: "Jumlah bilangan asli",
+    recLabel: "S(n) = n + S(n − 1),  S(1) = 1",
+    closedLabel: "S(n) = n(n + 1) / 2",
+    rec(n) { return n === 1 ? 1 : n + this.rec(n - 1); },
+    closed(n) { return Math.floor(n * (n + 1) / 2); },
+    basis: "Basis n = 1: S(1) = 1, sedangkan 1·(1 + 1)/2 = 1.",
+    step: "Asumsi S(k) = k(k + 1)/2.\nS(k + 1) = S(k) + (k + 1)\n= k(k + 1)/2 + (k + 1)\n= (k + 1)(k + 2)/2.",
+    trace(n) { return Array.from({ length: n }, (_, i) => i + 1).reverse().join(" + "); }
+  },
+  {
+    id: "kuadrat", nama: "Jumlah kuadrat",
+    recLabel: "Q(n) = n² + Q(n − 1),  Q(1) = 1",
+    closedLabel: "Q(n) = n(n + 1)(2n + 1) / 6",
+    rec(n) { return n === 1 ? 1 : n * n + this.rec(n - 1); },
+    closed(n) { return Math.floor(n * (n + 1) * (2 * n + 1) / 6); },
+    basis: "Basis n = 1: Q(1) = 1² = 1, sedangkan 1·2·3/6 = 1.",
+    step: "Asumsi Q(k) = k(k + 1)(2k + 1)/6.\nQ(k + 1) = Q(k) + (k + 1)²\n= (k + 1)(k + 2)(2k + 3)/6.",
+    trace(n) { return Array.from({ length: n }, (_, i) => (i + 1) * (i + 1)).reverse().join(" + "); }
+  },
+  {
+    id: "pangkat", nama: "Pangkat dua",
+    recLabel: "P(n) = 2 · P(n − 1),  P(1) = 2",
+    closedLabel: "P(n) = 2ⁿ",
+    rec(n) { return n === 1 ? 2 : 2 * this.rec(n - 1); },
+    closed(n) { return Math.pow(2, n); },
+    basis: "Basis n = 1: P(1) = 2, sedangkan 2¹ = 2.",
+    step: "Asumsi P(k) = 2ᵏ.\nP(k + 1) = 2 · P(k)\n= 2 · 2ᵏ = 2ᵏ⁺¹.",
+    trace(n) { return Array.from({ length: n }, () => "2").join(" × "); }
+  }
+];
+let p5SeqId = "jumlah";
+let p5N = 4;
+
+function p5Current() { return P5_SEQUENCES.find((x) => x.id === p5SeqId); }
+
+function renderP5() {
+  const f = p5Current();
+  document.getElementById("p5-rec-formula").textContent = f.recLabel;
+  document.getElementById("p5-closed-formula").textContent = f.closedLabel;
+
+  let allMatch = true;
+  const rows = [];
+  for (let n = 1; n <= p5N; n += 1) {
+    const rek = f.rec(n);
+    const tertutup = f.closed(n);
+    const selisih = rek - tertutup;
+    if (selisih !== 0) allMatch = false;
+    rows.push(`<tr class="${selisih === 0 ? "" : "mismatch"}"><td>${n}</td><td>${rek}</td><td>${tertutup}</td><td>${selisih}</td><td>${selisih === 0 ? "✓ cocok" : "✗ beda"}</td></tr>`);
+  }
+  document.querySelector("#p5-table tbody").innerHTML = rows.join("");
+
+  const match = document.getElementById("p5-match");
+  if (allMatch) {
+    match.className = "callout good mt-1";
+    match.textContent = `✓ Cocok untuk seluruh n = 1 sampai ${p5N}: fungsi rekursif dan rumus tertutup menghasilkan nilai identik.`;
+  } else {
+    match.className = "callout bad mt-1";
+    match.textContent = "✗ Terdapat selisih; periksa kembali basis dan langkah rekursi.";
+  }
+
+  document.getElementById("p5-basis").textContent = f.basis;
+  document.getElementById("p5-step").textContent = f.step;
+  document.getElementById("p5-trace").textContent =
+    `${f.nama}(${p5N}) = ${f.trace(p5N)} = ${f.rec(p5N)}`;
+
+  document.querySelectorAll("#p5-preset-row .chip").forEach((b) => {
+    b.classList.toggle("active", b.dataset.seq === p5SeqId);
+  });
+}
+const p5PresetRow = document.getElementById("p5-preset-row");
+P5_SEQUENCES.forEach((s) => {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.dataset.seq = s.id;
+  b.textContent = s.nama;
+  b.addEventListener("click", () => { p5SeqId = s.id; renderP5(); });
+  p5PresetRow.appendChild(b);
+});
+document.getElementById("p5-n").addEventListener("change", (e) => {
+  p5N = parseInt(e.target.value, 10);
+  renderP5();
+});
+renderP5();
+
+// ======================================================
+// MODUL P4: SIFAT RELASI (REFLEKSIF, SIMETRIS, TRANSITIF)
+// ======================================================
+const P4_SET = ["1", "2", "3"];
+const P4_PRESETS = [
+  { nama: "Kesetaraan =", pairs: [["1", "1"], ["2", "2"], ["3", "3"]] },
+  { nama: "Simetris, belum transitif", pairs: [["1", "1"], ["2", "2"], ["3", "3"], ["1", "2"], ["2", "1"], ["2", "3"], ["3", "2"]] },
+  { nama: "Hubungan ≤", pairs: [["1", "1"], ["1", "2"], ["1", "3"], ["2", "2"], ["2", "3"], ["3", "3"]] },
+  { nama: "Simetris tanpa diagonal", pairs: [["1", "2"], ["2", "1"], ["2", "3"], ["3", "2"]] }
+];
+let p4Rel = new Set(P4_PRESETS[0].pairs.map(([a, b]) => `${a}-${b}`));
+
+function p4Has(a, b) { return p4Rel.has(`${a}-${b}`); }
+function p4Refleksif() { return P4_SET.every((x) => p4Has(x, x)); }
+function p4Simetris() {
+  return [...p4Rel].every((k) => { const [a, b] = k.split("-"); return p4Has(b, a); });
+}
+function p4PelanggaranTransitif() {
+  for (const k1 of p4Rel) {
+    const [a, b] = k1.split("-");
+    for (const k2 of p4Rel) {
+      const [b2, c] = k2.split("-");
+      if (b === b2 && !p4Has(a, c)) return { a, b, c };
+    }
+  }
+  return null;
+}
+function p4SetBadge(id, ok, label, reason) {
+  const el = document.getElementById(id);
+  el.className = "callout " + (ok ? "good" : "bad");
+  el.innerHTML = `<strong>${ok ? "✓" : "✗"} ${label}</strong> — ${reason}`;
+}
+function renderP4() {
+  let html = `<div class="p4-grid"><span></span>` + P4_SET.map((x) => `<div class="p4-head">${x}</div>`).join("");
+  P4_SET.forEach((a) => {
+    html += `<div class="p4-head">${a}</div>`;
+    P4_SET.forEach((b) => {
+      const on = p4Has(a, b);
+      html += `<button type="button" class="p4-cell${on ? " on" : ""}${a === b ? " p4-diag" : ""}" data-a="${a}" data-b="${b}">${on ? "✓" : ""}</button>`;
+    });
+  });
+  html += "</div>";
+  document.getElementById("p4-matrix").innerHTML = html;
+  document.querySelectorAll("#p4-matrix .p4-cell").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const k = `${btn.dataset.a}-${btn.dataset.b}`;
+      if (p4Rel.has(k)) p4Rel.delete(k); else p4Rel.add(k);
+      renderP4();
+    })
+  );
+
+  const missingDiag = P4_SET.filter((x) => !p4Has(x, x));
+  p4SetBadge("p4-refl", p4Refleksif(), "Refleksif",
+    p4Refleksif() ? "Seluruh pasangan (x, x) ada di R." : `Diagonal belum lengkap: hilang ${missingDiag.map((x) => `(${x}, ${x})`).join(", ")}.`);
+
+  const simGagal = [...p4Rel].map((k) => {
+    const [a, b] = k.split("-");
+    return p4Has(b, a) ? null : `(${a}, ${b}) tanpa (${b}, ${a})`;
+  }).filter(Boolean)[0];
+  p4SetBadge("p4-sim", !simGagal, "Simetris",
+    !simGagal ? "Setiap pasangan (a, b) memiliki pasangan balik (b, a)." : `Contoh pelanggaran: ${simGagal}.`);
+
+  const gagal = p4PelanggaranTransitif();
+  p4SetBadge("p4-tra", !gagal, "Transitif",
+    !gagal ? "Semua rantai (a, b)–(b, c) sudah tertutup (a, c)." : `Pelanggaran: (${gagal.a}, ${gagal.b}) dan (${gagal.b}, ${gagal.c}) ada, tetapi (${gagal.a}, ${gagal.c}) belum.`);
+
+  const pasangan = [...p4Rel].sort().map((k) => { const [a, b] = k.split("-"); return `(${a}, ${b})`; });
+  document.getElementById("p4-pairs").textContent = pasangan.length ? pasangan.join(", ") : "∅ (relasi kosong)";
+}
+const p4PresetRow = document.getElementById("p4-preset-row");
+P4_PRESETS.forEach((p) => {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = p.nama;
+  b.addEventListener("click", () => {
+    p4Rel = new Set(p.pairs.map(([a, b]) => `${a}-${b}`));
+    renderP4();
+  });
+  p4PresetRow.appendChild(b);
+});
+renderP4();
+
+// ======================================================
+// MODUL P3: TABEL KE BENARAN & KESETARAAN
+// ======================================================
+const P3_FORMULAS = [
+  { id: "demorgan", f1: (v) => !(v.p && v.q), label1: "¬(p ∧ q)",
+    f2: (v) => !v.p || !v.q, label2: "¬p ∨ ¬q" },
+  { id: "implikasi", f1: (v) => !v.p || v.q, label1: "p → q",
+    f2: (v) => !v.p || v.q, label2: "¬p ∨ q" },
+  { id: "kontraposisi", f1: (v) => !v.p || v.q, label1: "p → q",
+    f2: (v) => v.q || !v.p, label2: "¬q → ¬p" },
+  { id: "xor", f1: (v) => v.p !== v.q, label1: "p ⊕ q (XOR)",
+    f2: (v) => v.p === v.q, label2: "p ↔ q (XNOR)" }
+];
+
+function p3B(bol) { return bol ? "B" : "S"; }
+function renderP3() {
+  const id = document.getElementById("p3-preset").value;
+  const f = P3_FORMULAS.find((x) => x.id === id);
+  document.getElementById("p3-f1").textContent = f.label1;
+  document.getElementById("p3-f2").textContent = f.label2;
+  document.getElementById("p3-th1").textContent = f.label1;
+  document.getElementById("p3-th2").textContent = f.label2;
+  let setara = true;
+  const rows = [];
+  [false, true].forEach((p) => {
+    [false, true].forEach((q) => {
+      const v = { p, q };
+      const a = f.f1(v), b = f.f2(v);
+      if (a !== b) setara = false;
+      rows.push(`<tr class="${a === b ? "" : "row-diff"}"><td>${p3B(p)}</td><td>${p3B(q)}</td><td>${p3B(a)}</td><td>${p3B(b)}</td><td>${a === b ? "✓" : "✗"}</td></tr>`);
+    });
+  });
+  document.querySelector("#p3-table tbody").innerHTML = rows.join("");
+  const badge = document.getElementById("p3-equiv");
+  if (setara) {
+    badge.textContent = "✓ Kedua rumus SETARA: kolom kebenaran identik di keempat baris.";
+    badge.className = "callout good mt-1";
+  } else {
+    badge.textContent = "✗ TIDAK setara: terdapat baris yang nilainya berbeda; tabel menandai baris tersebut.";
+    badge.className = "callout bad mt-1";
+  }
+}
+document.getElementById("p3-preset").addEventListener("change", renderP3);
+renderP3();
+
+// ======================================================
+// MODUL P2: KEKUATAN KATA SANDI
+// ======================================================
+const P2_PRESETS = [
+  { nama: "PIN 4 digit", alpha: 10, len: 4, ket: "Hanya angka 0–9" },
+  { nama: "Huruf kecil 8", alpha: 26, len: 8, ket: "Huruf a–z" },
+  { nama: "Campuran huruf 10", alpha: 52, len: 10, ket: "A–Z dan a–z" },
+  { nama: "Alfanumerik 12", alpha: 62, len: 12, ket: "Huruf + angka" },
+  { nama: "ASCII lengkap 12", alpha: 94, len: 12, ket: "Karakter cetak 33–126" }
+];
+const P2_SPEEDS = [
+  { v: 1e3, label: "1.000" },
+  { v: 1e6, label: "1.000.000" },
+  { v: 1e9, label: "1 miliar" }
+];
+
+function p2Ruang(A, L) { return Math.pow(A, L); }
+function p2FmtRuang(r) {
+  if (r < 1e6) return Math.round(r).toLocaleString("id-ID");
+  return r.toExponential(2).replace("e+", "×10^").replace("e", "×10^");
+}
+function p2FmtDur(sec) {
+  if (!isFinite(sec) || sec <= 0) return "–";
+  if (sec < 1) return sec.toFixed(2) + " detik";
+  if (sec < 60) return Math.floor(sec) + " detik";
+  if (sec < 3600) return (sec / 60).toFixed(1) + " menit";
+  if (sec < 86400) return (sec / 3600).toFixed(1) + " jam";
+  if (sec < 3.156e7) return (sec / 86400).toFixed(1) + " hari";
+  if (sec < 3.156e9) return (sec / 3.156e7).toFixed(1) + " tahun";
+  return (sec / 3.156e9).toExponential(2).replace("e+", "×10^").replace("e", "×10^") + " miliar tahun";
+}
+
+function renderP2Table() {
+  const tbody = document.querySelector("#p2-table tbody");
+  tbody.innerHTML = P2_PRESETS.map((p) => {
+    const r = p2Ruang(p.alpha, p.len);
+    const cells = P2_SPEEDS.map((s) => `<td>${p2FmtDur(r / s.v)}</td>`).join("");
+    return `<tr><td><strong>${p.nama}</strong><br><span class="small-muted">${p.ket}</span></td><td>${p.alpha}</td><td>${p.len}</td><td>${p2FmtRuang(r)}</td>${cells}</tr>`;
+  }).join("");
+}
+
+function renderP2() {
+  const A = parseInt(document.getElementById("p2-alpha").value, 10);
+  const L = parseInt(document.getElementById("p2-len").value, 10);
+  const r = p2Ruang(A, L);
+  document.getElementById("p2-result").innerHTML =
+    `<div><strong>Ruang kunci = ${A}^${L}</strong> = ${p2FmtRuang(r)} kombinasi</div>` +
+    P2_SPEEDS.map((s) => `<div>Worst case @${s.label} tebakan/dtk: <strong>${p2FmtDur(r / s.v)}</strong></div>`).join("") +
+    `<div class="small-muted">Rata-rata @1 miliar/dtk ≈ ${p2FmtDur(r / (2 * 1e9))}</div>`;
+}
+
+document.getElementById("p2-len").addEventListener("change", renderP2);
+document.getElementById("p2-alpha").addEventListener("change", renderP2);
+const p2PresetRow = document.getElementById("p2-preset-row");
+P2_PRESETS.forEach((p) => {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = p.nama;
+  b.addEventListener("click", () => {
+    document.getElementById("p2-len").value = String(p.len);
+    document.getElementById("p2-alpha").value = String(p.alpha);
+    renderP2();
+  });
+  p2PresetRow.appendChild(b);
+});
+renderP2Table();
+renderP2();
+
+// Inisialisasi modul utama
+recomputeDijkstra();
+recomputeMst();
+renderTree();
+renderGcdTrace(252, 105);
+runRsaDemo();
+renderChecklist();
+
+// Inisialisasi latihan
+Object.keys(EXBIN).forEach(renderBinPool);
+Object.keys(EXSLOT).forEach((ex) => { renderSlots(ex); renderSlotPool(ex); });
+bindBins();
+</script>
+</body>
+</html>
